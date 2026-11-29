@@ -1,0 +1,24 @@
+<div class="carbon-month-grid">
+  <div class="carbon-month-main">
+    <p class="carbon-month-amount">{{total}}</p>
+    <p>Émissions professionnelles documentées hors matériel</p>
+    {{#if video}}<p class="carbon-month-video">{{video}} de visio et webinaires planifiés</p>{{/if}}
+  </div>
+  <div class="carbon-month-detail">
+    <dl class="carbon-breakdown">
+      {{#each kinds}}
+      <div><dt>{{label}}</dt><dd>{{value}}</dd></div>
+      {{/each}}
+    </dl>
+    {{#if categories}}
+    <details class="carbon-month-activity">
+      <summary>Voir la répartition par activité</summary>
+      <dl class="carbon-breakdown">
+        {{#each categories}}
+        <div><dt>{{label}}</dt><dd>{{value}}</dd></div>
+        {{/each}}
+      </dl>
+    </details>
+    {{/if}}
+  </div>
+</div>
