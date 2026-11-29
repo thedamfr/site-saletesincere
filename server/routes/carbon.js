@@ -9,7 +9,7 @@ export function registerCarbonPage(app, { directory, now, pageLimiter }) {
         type: 'object',
         properties: {
           jours: { type: 'string', enum: ['7', '30'], default: '7' },
-          poste: { type: 'string', enum: carbonDevices.map(device => device.id), default: 'penthouse' }
+          poste: { type: 'string', enum: carbonDevices.map(device => device.id) }
         }
       }
     }

@@ -46,6 +46,12 @@ test('Golden Journey — footer, daily readings, change device and recover colle
   await monthly.getByText('Voir la répartition par activité').click()
   await monthly.getByText('Missions clients', { exact: true }).waitFor()
   const hosted = page.getByRole('region', { name: 'Ce qui tourne sur Penthouse' })
+  assert.equal(await hosted.count(), 0)
+  await page.getByRole('link', { name: '30 jours', exact: true }).click()
+  assert.equal(await hosted.count(), 0)
+  await page.getByRole('link', { name: '7 jours', exact: true }).click()
+  await page.getByRole('link', { name: 'Voir les relevés et les applications de Penthouse' }).click()
+  assert.equal(new URL(page.url()).searchParams.get('poste'), 'penthouse')
   await hosted.getByRole('link', { name: 'Studio Sincère', exact: true }).waitFor()
   await hosted.getByRole('link', { name: 'Grand Tour des Hauts-de-France', exact: true }).waitFor()
   await hosted.getByText('La répartition par application est indisponible sur cette période.').waitFor()
@@ -80,6 +86,7 @@ test('Golden Journey — footer, daily readings, change device and recover colle
 
   await page.getByRole('link', { name: 'Voir les relevés de Frigo', exact: true }).click()
   await page.getByRole('heading', { name: 'Relevés de Frigo' }).waitFor()
+  assert.equal(await hosted.count(), 0)
   await page.getByText('Aucun relevé disponible pour cet équipement sur cette période.').waitFor()
 
   const privateFile = join(directory, 'frigo.new')
@@ -94,6 +101,8 @@ test('Golden Journey — footer, daily readings, change device and recover colle
   assert.equal((await page.request.get(base + '/frigo.json')).status(), 404)
   assert.equal((await page.request.get(base + '/carbone?poste=unknown')).status(), 400)
 
+  await page.getByRole('link', { name: 'Voir les relevés et les applications de Penthouse' }).click()
+  await hosted.getByText('4 g CO₂e', { exact: true }).waitFor()
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)

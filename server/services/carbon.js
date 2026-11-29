@@ -2,7 +2,7 @@ import { open } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export const carbonDevices = [
-  { id: 'penthouse', name: 'Penthouse', scope: 'Processeur du serveur', source: 'Compteur CPU · RTE éCO₂mix' },
+  { id: 'penthouse', name: 'Penthouse', scope: 'Processeur du serveur', source: 'Compteur CPU · RTE éCO₂mix', hasApps: true },
   { id: 'frigo', name: 'Frigo', scope: 'PC de montage' },
   { id: 'm3-pro', name: 'M3 Pro', scope: 'MacBook Pro' },
   { id: 'meross', name: 'Prises Meross', scope: 'Équipements du bureau' }
@@ -142,11 +142,11 @@ export async function buildCarbonPage({ directory, days, selected, now }) {
       rows
     }
   }))
-  const focus = cards.find(card => card.selected)
+  const focus = cards.find(card => card.selected) ?? cards[0]
   const maximum = Math.max(...focus.rows.map(row => row.carbon ?? 0), 0)
   return {
     cards,
-    hosted: describeAttribution(cards[0].rows, days),
+    hosted: focus.selected && focus.hasApps ? describeAttribution(focus.rows, days) : null,
     days,
     range: { first: dates.at(-1), last: dates[0] },
     periods: [7, 30].map(period => ({ period, current: days === period, selected })),

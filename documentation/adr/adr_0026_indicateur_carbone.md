@@ -55,9 +55,10 @@ socle au repos estimé. Le trafic et le stockage distant restent des indicateurs
 d’activité. La mesure électrique du châssis et les valeurs OVH par bucket
 restent à raccorder.
 
-La section publique Penthouse présente la même ventilation CPU sur 7 ou
-30 jours, en CO₂e et en parts du total des jours ventilés. Elle indique
-les jours disponibles et conserve la liste des applications en cas de lacune.
+La sélection explicite de Penthouse ouvre la ventilation CPU sur 7 ou
+30 jours, en CO₂e et en parts du total des jours ventilés. Les liens de
+période conservent la sélection. La vue indique les jours disponibles
+et conserve la liste des applications en cas de lacune.
 
 ## Annexes
 

@@ -49,7 +49,7 @@
         </div>
         <nav class="carbon-period-links" aria-label="Période des relevés">
           {{#each periods}}
-          <a href="/carbone?jours={{period}}&amp;poste={{selected}}"{{#if current}} aria-current="page"{{/if}}>{{period}} jours</a>
+          <a href="/carbone?jours={{period}}{{#if selected}}&amp;poste={{selected}}{{/if}}"{{#if current}} aria-current="page"{{/if}}>{{period}} jours</a>
           {{/each}}
         </nav>
       </div>
@@ -67,7 +67,7 @@
           {{else}}
             <p class="carbon-empty">Aucun relevé disponible</p>
           {{/if}}
-          <a class="carbon-detail" href="/carbone?jours={{../days}}&amp;poste={{id}}#releves"{{#if selected}} aria-current="location"{{/if}}>Voir les relevés<span class="carbon-sr"> de {{name}}</span></a>
+          <a class="carbon-detail" href="/carbone?jours={{../days}}&amp;poste={{id}}#releves"{{#if selected}} aria-current="location"{{/if}}>Voir les relevés{{#if hasApps}} et les applications{{/if}}<span class="carbon-sr"> de {{name}}</span></a>
         </article>
         {{/each}}
       </div>
@@ -100,6 +100,7 @@
       {{/if}}
     </section>
 
+    {{#if hosted}}
     <section class="carbon-hosted" aria-labelledby="carbon-hosted-title">
       <h2 id="carbon-hosted-title">Ce qui tourne sur Penthouse</h2>
       <p class="carbon-hosted-period">CO₂e du processeur · du <time datetime="{{range.first.day}}">{{range.first.label}}</time> au <time datetime="{{range.last.day}}">{{range.last.label}}</time> UTC{{#if hosted.available}} · {{hosted.coveredDays}} {{#if hosted.multipleDays}}jours{{else}}jour{{/if}} avec une répartition sur {{hosted.days}}{{/if}}</p>
@@ -118,6 +119,7 @@
         <p>Toutes les cinq minutes, j’estime la part des émissions liée à l’activité du processeur, puis je la répartis selon le temps CPU consommé par chaque application. Le solde va dans l’infrastructure partagée. Les environnements de test suivis ici sont comptés avec leur application. Le calcul couvre le processeur mesuré et utilise une <a href="https://github.com/sustainable-computing-io/kepler/blob/main/docs/developer/power-attribution-guide.md#attribution-formula">méthode inspirée de Kepler</a>.</p>
       </details>
     </section>
+    {{/if}}
 
     <section class="carbon-method" aria-labelledby="carbon-method-title">
       <h2 id="carbon-method-title">Comment je compte</h2>
