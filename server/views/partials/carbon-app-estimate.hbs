@@ -1,0 +1,10 @@
+{{#if @root.hosted.available}}
+<dd class="carbon-app-estimate">
+  {{#if amount}}
+  <strong>{{amount}}</strong>{{#if share}} <span class="carbon-app-share">({{share}})</span>{{/if}}
+  {{#if idle}}<small>dont {{idle}} au repos estimé</small>{{/if}}
+  {{else}}
+  <span class="carbon-empty">Donnée indisponible</span>
+  {{/if}}
+</dd>
+{{/if}}

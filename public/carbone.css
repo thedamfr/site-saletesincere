@@ -191,6 +191,7 @@
 .carbon-month-archive .carbon-month-grid { margin-top: .75rem; }
 
 .carbon-application-list { margin-block: 1rem 0; }
+.carbon-hosted-period, .carbon-app-share, .carbon-app-estimate small { color: var(--muted); }
 .carbon-application-list > div {
   display: grid;
   grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr);
@@ -198,8 +199,13 @@
   padding: .7rem 0;
   border-block-end: 1px solid var(--line);
 }
+.carbon-application-list-measured > div { grid-template-columns: minmax(10rem, 1fr) minmax(0, 2.15fr) minmax(10rem, 1fr); }
 .carbon-application-list dt { font-weight: 600; }
+.carbon-app-estimate { text-align: end; font-variant-numeric: tabular-nums; }
+.carbon-app-estimate small { display: block; }
+.carbon-hosted-method p { margin-block-start: .6rem; max-width: 72ch; }
 
 @media (max-width: 560px) {
   .carbon-month-grid, .carbon-application-list > div { grid-template-columns: 1fr; }
+  .carbon-app-estimate { text-align: start; }
 }

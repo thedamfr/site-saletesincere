@@ -52,6 +52,30 @@ test('the publisher retains the previous snapshot if Prometheus loses its data',
   assert.equal(requests, 1)
 })
 
+test('the publisher adds matching daily application and idle totals without service labels', async () => {
+  let published
+  const request = async (url, options) => {
+    if (options.method === 'PATCH') {
+      published = JSON.parse(JSON.parse(options.body).data['penthouse.json'])
+      return Response.json({})
+    }
+    return prometheusResult([
+      { metric: { carbon_field: 'carbon' }, values: [[end, '10'], [end - 86400, '3']] },
+      { metric: { carbon_field: 'samples' }, values: [[end, '2880'], [end - 86400, '2880']] },
+      { metric: { carbon_field: 'app_colossus', namespace: 'private-app' }, values: [[end, '2'], [end - 86400, '4']] },
+      { metric: { carbon_field: 'app_studio' }, values: [[end, '0']] },
+      { metric: { carbon_field: 'idle' }, values: [[end, '6'], [end - 86400, '1']] }
+    ])
+  }
+
+  assert.equal(await publishSnapshot({ now, token: 'fixture-token', request }), 2)
+  assert.deepEqual(published, { days: [
+    { day: '2026-11-28', energyKwh: null, co2Grams: 10, coveredSeconds: 86400,
+      attribution: { apps: { colossus: 2, studio: 0 }, idleGrams: 6 } },
+    { day: '2026-11-27', energyKwh: null, co2Grams: 3, coveredSeconds: 86400 }
+  ] })
+})
+
 test('the publisher fails if Kubernetes refuses the update', async () => {
   const request = async (url, options) => options.method === 'PATCH'
     ? new Response(null, { status: 403 })

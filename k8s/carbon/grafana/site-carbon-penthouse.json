@@ -373,7 +373,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "- **Colossus** livre mes clients et traite leurs fichiers, notamment les photos.\n- **[saletesincere.fr](https://saletesincere.fr)** est mon site public.\n- **Studio Sincère** héberge mes podcasts et ceux d’autres personnes.\n- **Outils open source** regroupe Stirling PDF, KoboToolbox, Scrapling et SearXNG.\n- **Site local** héberge le site de la Chaufferie CIL.\n- **Pro bono** héberge [GTHF](https://gthf.fr/), le Grand Tour des Hauts-de-France."
+        "content": "- **Colossus** livre mes clients et traite leurs fichiers, notamment les photos.\n- **[saletesincere.fr](https://saletesincere.fr)** est mon site public.\n- **Studio Sincère** héberge mes podcasts et ceux d’autres personnes.\n- **Outils open source** regroupe Stirling PDF, KoboToolbox, Scrapling et SearXNG.\n- **Site local** héberge le site de la Chaufferie CIL.\n- **Pro bono** héberge [GTHF](https://gthf.fr/), le Grand Tour des Hauts-de-France.\n- **Codex** tourne aussi sur Penthouse. Le CPU de ses sessions et outils locaux est compris dans l’infrastructure partagée. Une mesure dédiée reste à raccorder."
       }
     },
     {
