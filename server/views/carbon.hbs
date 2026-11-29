@@ -102,15 +102,21 @@
 
     <section class="carbon-hosted" aria-labelledby="carbon-hosted-title">
       <h2 id="carbon-hosted-title">Ce qui tourne sur Penthouse</h2>
-      <dl class="carbon-application-list">
-        <div><dt>Colossus</dt><dd>Je l’utilise pour livrer mes clients et traiter les fichiers de leurs projets, notamment les photos.</dd></div>
-        <div><dt><a href="/">saletesincere.fr</a></dt><dd>Mon site public.</dd></div>
-        <div><dt><a href="https://podcasts.saletesincere.fr/">Studio Sincère</a></dt><dd>J’héberge mes podcasts et ceux d’autres personnes. Penthouse sert les fichiers audio et vidéo depuis le stockage objet OVH.</dd></div>
-        <div><dt>Outils open source</dt><dd>Stirling PDF, KoboToolbox, Scrapling et SearXNG.</dd></div>
-        <div><dt>Site local</dt><dd>Le site de la Chaufferie CIL.</dd></div>
-        <div><dt>Pro bono</dt><dd>Le site du <a href="https://gthf.fr/">Grand Tour des Hauts-de-France</a>.</dd></div>
-        <div><dt>Infrastructure partagée</dt><dd>Le socle du serveur, Kubernetes et les services communs.</dd></div>
+      <p class="carbon-hosted-period">CO₂e du processeur · du <time datetime="{{range.first.day}}">{{range.first.label}}</time> au <time datetime="{{range.last.day}}">{{range.last.label}}</time> UTC{{#if hosted.available}} · {{hosted.coveredDays}} {{#if hosted.multipleDays}}jours{{else}}jour{{/if}} avec une répartition sur {{hosted.days}}{{/if}}</p>
+      {{#unless hosted.available}}<p class="carbon-empty">La répartition par application est indisponible sur cette période.</p>{{/unless}}
+      <dl class="carbon-application-list{{#if hosted.available}} carbon-application-list-measured{{/if}}">
+        <div><dt>Colossus</dt><dd>Je l’utilise pour livrer mes clients et traiter les fichiers de leurs projets, notamment les photos.</dd>{{> carbon-app-estimate hosted.values.colossus}}</div>
+        <div><dt><a href="/">saletesincere.fr</a></dt><dd>Mon site public.</dd>{{> carbon-app-estimate hosted.values.website}}</div>
+        <div><dt><a href="https://podcasts.saletesincere.fr/">Studio Sincère</a></dt><dd>J’héberge mes podcasts et ceux d’autres personnes. Penthouse sert les fichiers audio et vidéo depuis le stockage objet OVH.</dd>{{> carbon-app-estimate hosted.values.studio}}</div>
+        <div><dt>Outils open source</dt><dd>Stirling PDF, KoboToolbox, Scrapling et SearXNG.</dd>{{> carbon-app-estimate hosted.values.openSource}}</div>
+        <div><dt>Site local</dt><dd>Le site de la Chaufferie CIL.</dd>{{> carbon-app-estimate hosted.values.chaufferie}}</div>
+        <div><dt>Pro bono</dt><dd>Le site du <a href="https://gthf.fr/">Grand Tour des Hauts-de-France</a>.</dd>{{> carbon-app-estimate hosted.values.gthf}}</div>
+        <div><dt>Infrastructure partagée</dt><dd>Kubernetes, les services communs, le repos et l’activité qui reste sans attribution.</dd>{{> carbon-app-estimate hosted.shared}}</div>
       </dl>
+      <details class="carbon-month-activity carbon-hosted-method">
+        <summary>Comment je répartis le CO₂e du processeur</summary>
+        <p>Toutes les cinq minutes, j’estime la part du processeur en activité, puis je la répartis selon le temps CPU consommé par chaque application. Le solde va dans l’infrastructure partagée. Les environnements de test hébergés ici sont comptés avec leur application. Le calcul couvre le processeur mesuré et utilise une <a href="https://github.com/sustainable-computing-io/kepler/blob/main/docs/developer/power-attribution-guide.md#attribution-formula">méthode inspirée de Kepler</a>.</p>
+      </details>
     </section>
 
     <section class="carbon-method" aria-labelledby="carbon-method-title">

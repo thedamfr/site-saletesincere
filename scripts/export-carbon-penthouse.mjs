@@ -1,23 +1,44 @@
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { carbonDateRange, secondsPerDay } from '../server/services/carbon.js'
+import { carbonDateRange, normalizePenthouseAttribution, penthouseApplications, secondsPerDay } from '../server/services/carbon.js'
 
 const prometheus = 'http://observability-prometheus.observability.svc:9090'
 const snapshot = 'https://kubernetes.default.svc/api/v1/namespaces/site-saletesincere/configmaps/site-carbon-penthouse'
 const tokenPath = '/var/run/secrets/kubernetes.io/serviceaccount/token'
 const stepSeconds = 30
+const carbonRate = 'penthouse:cpu_electricity_estimated_grams_per_second'
+const namespaces = {
+  colossus: 'colossus-production',
+  website: 'site-saletesincere',
+  studio: 'podcast-studio(-staging)?',
+  openSource: 'kobotoolbox|stirling-pdf|penthouse-toolbelt',
+  chaufferie: 'site-chaufferie-cil',
+  gthf: 'gth(df|f)-(staging|qualification)'
+}
+const withField = (expression, field) => `label_replace((${expression}),"carbon_field","${field}","__name__",".*")`
+const sumWindows = expression => `sum_over_time((${expression})[1d:5m])`
+const appRates = penthouseApplications.map(id => withField(
+  `sum(rate(container_cpu_usage_seconds_total{job="kubelet",metrics_path="/metrics/cadvisor",container!="",container!="POD",namespace=~"${namespaces[id]}"}[5m]))`,
+  `app_${id}`
+)).join(' or ')
+const capacity = 'count(node_cpu_seconds_total{job="node-exporter",mode="idle"})'
+const active = 'sum(rate(node_cpu_seconds_total{job="node-exporter",mode=~"user|nice|system|irq|softirq|steal"}[5m]))'
+const eligibleCapacity = `(${capacity}) and on() ((${active}) <= on() (${capacity})) and on() (sum(${appRates}) <= on() (${active}))`
+const windowGrams = `sum(sum_over_time(${carbonRate}[5m])) * ${stepSeconds}`
+// (active cores / capacity) × (app cores / active cores) simplifies to app cores / capacity.
+const appGrams = sumWindows(`(${appRates}) * on() group_left() ((${windowGrams}) / on() (${eligibleCapacity}))`)
 const fields = {
   energy: 'sum(increase(penthouse_cpu_energy_joules_total{job="penthouse-energy"}[1d])) / 3600000',
-  carbon: 'sum(sum_over_time(penthouse:cpu_electricity_estimated_grams_per_second[1d])) * 30',
-  samples: 'sum(count_over_time(penthouse:cpu_electricity_estimated_grams_per_second[1d]))'
+  carbon: `sum(sum_over_time(${carbonRate}[1d])) * ${stepSeconds}`,
+  samples: `sum(count_over_time(${carbonRate}[1d]))`,
+  idle: sumWindows(`(${windowGrams}) * on() (1 - ((${active}) / on() (${eligibleCapacity})))`)
 }
+const knownFields = new Set([...Object.keys(fields), ...penthouseApplications.map(id => `app_${id}`)])
 
 function prometheusQuery(now) {
   const dates = carbonDateRange(now, 30)
-  const query = Object.entries(fields).map(([field, expression]) =>
-    `label_replace((${expression}),"carbon_field","${field}","__name__",".*")`
-  ).join(' or ')
+  const query = [...Object.entries(fields).map(([field, expression]) => withField(expression, field)), appGrams].join(' or ')
   const params = new URLSearchParams({
     query, start: String(dates.at(-1).end), end: String(dates[0].end), step: String(secondsPerDay)
   })
@@ -45,7 +66,7 @@ function project(result, now) {
   const seriesByField = new Map()
   for (const series of result.data.result) {
     const field = series.metric?.carbon_field
-    if (!Object.hasOwn(fields, field) || seriesByField.has(field) ||
+    if (!knownFields.has(field) || seriesByField.has(field) ||
         !Array.isArray(series.values) || series.values.length > dates.size) {
       throw new Error('Unexpected Prometheus series')
     }
@@ -67,7 +88,11 @@ function project(result, now) {
     const coveredSeconds = Number.isInteger(samples) ? samples * stepSeconds : 0
     const isCovered = co2Grams !== null && coveredSeconds > 0 && coveredSeconds <= secondsPerDay
     if (energyKwh === null && !isCovered) return []
-    return [{ day, energyKwh, co2Grams: isCovered ? co2Grams : null, coveredSeconds: isCovered ? coveredSeconds : 0 }]
+    const row = { day, energyKwh, co2Grams: isCovered ? co2Grams : null, coveredSeconds: isCovered ? coveredSeconds : 0 }
+    const apps = Object.fromEntries(penthouseApplications.map(id => [id, seriesByField.get(`app_${id}`)?.get(timestamp)]))
+    const attribution = normalizePenthouseAttribution({ apps, idleGrams: seriesByField.get('idle')?.get(timestamp) }, row.co2Grams)
+    if (attribution) row.attribution = attribution
+    return [row]
   })
 }
 
@@ -86,7 +111,7 @@ async function writeSnapshot(directory) {
 export async function publishSnapshot({ now, token, request = fetch }) {
   const response = await request(prometheus + prometheusQuery(now), {
     redirect: 'error',
-    signal: AbortSignal.timeout(10000)
+    signal: AbortSignal.timeout(20000)
   })
   if (!response.ok) throw new Error(`Prometheus refused the query (${response.status})`)
   const days = project(await readInput(response.body), now)

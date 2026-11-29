@@ -55,6 +55,10 @@ socle au repos estimé. Le trafic et le stockage distant restent des indicateurs
 d’activité. La mesure électrique du châssis et les valeurs OVH par bucket
 restent à raccorder.
 
+La section publique Penthouse présente la même ventilation CPU sur 7 ou
+30 jours, en CO₂e et en parts du total des jours ventilés. Elle indique
+les jours disponibles et conserve la liste des applications en cas de lacune.
+
 ## Annexes
 
 ### Contrat de dépôt et validation
@@ -135,6 +139,12 @@ Le tableau utilise la source `prometheus` et l’UID `site-carbon-penthouse`.
 Le calcul distribue les émissions estimées de l’activité CPU dans chaque
 fenêtre de cinq minutes, selon la part du temps CPU de chaque application.
 Les mesures incompatibles restent dans l’infrastructure partagée.
+Le producteur quotidien aligne ces fenêtres sur minuit UTC et remplit
+`attribution.apps` et `attribution.idleGrams` dans les jours éligibles
+de `penthouse.json`. Le public ne reçoit que la projection des six postes
+autorisés et du solde partagé. Le repos est déjà compris dans ce solde.
+Une attribution ancienne absente ou incohérente laisse les autres relevés
+utilisables. Les jours sans ventilation sont exclus de son dénominateur.
 Les Go HTTP servis s’appuient sur le service Traefik. Les téléchargements
 S3 directs et les cache hits externes suivent d’autres chemins.
 

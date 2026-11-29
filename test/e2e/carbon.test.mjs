@@ -48,6 +48,7 @@ test('Golden Journey — footer, daily readings, change device and recover colle
   const hosted = page.getByRole('region', { name: 'Ce qui tourne sur Penthouse' })
   await hosted.getByRole('link', { name: 'Studio Sincère', exact: true }).waitFor()
   await hosted.getByRole('link', { name: 'Grand Tour des Hauts-de-France', exact: true }).waitFor()
+  await hosted.getByText('La répartition par application est indisponible sur cette période.').waitFor()
   assert.doesNotMatch(await page.content(), /Leboncoin|M3 Pro reconditionné/)
   assert.equal((await page.request.get(base + '/monthly.json')).status(), 404)
   assert.equal(await page.getByRole('row').count(), 8)
@@ -55,6 +56,28 @@ test('Golden Journey — footer, daily readings, change device and recover colle
   await page.getByRole('link', { name: '30 jours', exact: true }).click()
   assert.equal(await page.getByRole('row').count(), 31)
   await page.getByText('44 g CO₂e', { exact: true }).waitFor()
+
+  const updatedPenthouse = join(directory, 'penthouse.new')
+  await writeFile(updatedPenthouse, JSON.stringify({ days: [
+    { day: '2026-11-26', energyKwh: 1.5, co2Grams: 32, coveredSeconds: 86400,
+      attribution: { apps: { colossus: 4, studio: 0, 'private-namespace': 9 }, idleGrams: 22 } },
+    { day: '2026-11-05', energyKwh: 2, co2Grams: 12, coveredSeconds: 43200,
+      attribution: { apps: { colossus: 2 }, idleGrams: 8 } }
+  ] }))
+  await rename(updatedPenthouse, join(directory, 'penthouse.json'))
+  await page.reload()
+  await hosted.getByText('6 g CO₂e', { exact: true }).waitFor()
+  await hosted.getByText('38 g CO₂e', { exact: true }).waitFor()
+  await hosted.getByText('dont 30 g CO₂e au repos estimé', { exact: true }).waitFor()
+  await hosted.getByText('0 g CO₂e', { exact: true }).waitFor()
+  await hosted.getByText('Donnée indisponible', { exact: true }).first().waitFor()
+  assert.doesNotMatch(await page.content(), /private-namespace/)
+  assert.equal((await page.request.get(base + '/penthouse.json')).status(), 404)
+  await page.getByRole('link', { name: '7 jours', exact: true }).first().click()
+  await hosted.getByText('4 g CO₂e', { exact: true }).waitFor()
+  await hosted.getByText('28 g CO₂e', { exact: true }).waitFor()
+  assert.match(await hosted.textContent(), /1 jour avec une répartition sur 7/)
+
   await page.getByRole('link', { name: 'Voir les relevés de Frigo', exact: true }).click()
   await page.getByRole('heading', { name: 'Relevés de Frigo' }).waitFor()
   await page.getByText('Aucun relevé disponible pour cet équipement sur cette période.').waitFor()
