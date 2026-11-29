@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import path from 'node:path'
 
-const routes = ['/', '/photographie', '/podcast', '/damien-cavailles', '/laboratoire-du-geste', '/newsletter', '/newsletter/confirmed', '/offre-production-podcast/']
+const routes = ['/', '/photographie', '/podcast', '/damien-cavailles', '/laboratoire-du-geste', '/newsletter', '/newsletter/confirmed', '/offre-production-podcast/', '/carbone']
 const widths = [320, 390, 768, 1440]
 const expectedLinks = [
   { text: 'Accueil', href: '/' },
@@ -9,6 +9,7 @@ const expectedLinks = [
   { text: 'Podcast', href: '/podcast' },
   { text: 'À propos', href: '/damien-cavailles' },
   { text: 'Laboratoire du geste', href: '/laboratoire-du-geste' },
+  { text: 'Bilan carbone', href: '/carbone' },
   { text: 'Contact', href: '/#contact' },
   { text: "Besoin d'un producteur sur mon podcast ?", href: '/offre-production-podcast/' }
 ]
@@ -118,7 +119,7 @@ export async function runFooterGoldenJourneys(browser, { base, output, localTarg
       await visit(page, base, '/podcast/3/2')
       assert.deepEqual(await readFooter(page), references.get(390), 'An episode must retain the same footer')
     }
-    outcomes.push('Golden Journey — même footer sur huit pages publiques à 320/390/768/1440 px, contenu, styles et géométrie relative : OK')
+    outcomes.push(`Golden Journey — même footer sur ${routes.length} pages publiques à 320/390/768/1440 px, contenu, styles et géométrie relative : OK`)
 
     // Follow every shared internal destination once, from successive real pages.
     for (const index of [1, 2, 3, 4, 6, 5, 0]) {
@@ -173,7 +174,7 @@ export async function runFooterGoldenJourneys(browser, { base, output, localTarg
     await page.locator('main h1').waitFor()
     await assertNoStorage(noJs, page)
     assert.deepEqual(writes, [], 'No form submission or email request may be sent')
-    outcomes.push('Golden Journey — footer sans JavaScript sur huit pages, rechargement, contact et offre podcast, sans cookie ni stockage navigateur : OK')
+    outcomes.push(`Golden Journey — footer sans JavaScript sur ${routes.length} pages, rechargement, contact et offre podcast, sans cookie ni stockage navigateur : OK`)
   } finally {
     await noJs.close()
   }

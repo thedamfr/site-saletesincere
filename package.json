@@ -19,6 +19,7 @@
     "migrate": "node scripts/migrate.js",
     "test": "node --expose-gc --test --test-concurrency=1 test/**/*.test.js",
     "test:watch": "node --test --test-concurrency=1 --watch test/**/*.test.js",
+    "test:e2e:carbon": "node --test test/e2e/carbon.test.mjs",
     "test:e2e": "node scripts/test-e2e.mjs",
     "pretest": "npm run build:views",
     "test:e2e:install": "playwright install --with-deps chromium",

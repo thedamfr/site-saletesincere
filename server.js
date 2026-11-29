@@ -15,6 +15,7 @@ import { uploadLimiter, voteLimiter, pageLimiter, apiLimiter, newsletterLimiter,
 import { validateAudio, audioValidationMiddleware } from "./server/validators/audioValidator.js";
 import { setupSecurityHeaders, setupErrorHandler } from "./server/middleware/security.js";
 import newsletterRoutes from "./server/newsletter/routes.js";
+import { registerCarbonPage } from './server/routes/carbon.js';
 import { registerAuthorSeo } from "./server/routes/author-seo.js";
 import {
   fetchEpisodeFromRSS,
@@ -182,6 +183,7 @@ export async function buildApp({
   youtubeChannelUrl = process.env.YOUTUBE_CHANNEL_URL || null,
   youtubeEpisodeResolutionEnabled = isYouTubeEpisodeResolutionConfigured(),
   now = () => new Date(),
+  carbonSnapshotDirectory = process.env.CARBON_SNAPSHOT_DIRECTORY,
   episodeQueuer = queueEpisodeResolution,
   episodeIntentBuffer: episodeIntentBufferOverride,
   episodeWorkerStarter,
@@ -966,6 +968,8 @@ app.get('/offre-production-podcast', {
   const query = queryIndex === -1 ? '' : req.raw.url.slice(queryIndex);
   return reply.code(301).redirect('/offre-production-podcast/' + query);
 });
+
+registerCarbonPage(app, { directory: carbonSnapshotDirectory, now, pageLimiter });
 
 // Photography portfolio: server-rendered without database, RSS or storage access.
 app.get("/photographie", {
