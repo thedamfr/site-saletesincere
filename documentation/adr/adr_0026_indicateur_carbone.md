@@ -59,6 +59,9 @@ La sélection explicite de Penthouse ouvre la ventilation CPU sur 7 ou
 30 jours, en CO₂e et en parts du total des jours ventilés. Les liens de
 période conservent la sélection. La vue indique les jours disponibles
 et conserve la liste des applications en cas de lacune.
+Codex tourne aussi dans des sessions locales dont le CPU est compris dans
+le solde partagé. Une ventilation dédiée demande un compteur qui isole ses
+processus et leurs outils du reste des sessions du serveur.
 
 ## Annexes
 
