@@ -48,9 +48,9 @@ jobs:
           E2E_OUTPUT: /tmp/site-author-e2e
           E2E_BROWSER_CHANNEL: chrome
       - run: npm run test:e2e:carbon
-      - run: python3 -B -m unittest discover -s k8s/carbon/codex-collector
         env:
           E2E_BROWSER_CHANNEL: chrome
+      - run: python3 -B -m unittest discover -s k8s/carbon/codex-collector
       - run: npm run test:e2e:photography
         env:
           PHOTOGRAPHY_E2E_OUTPUT: /tmp/site-photography-e2e
