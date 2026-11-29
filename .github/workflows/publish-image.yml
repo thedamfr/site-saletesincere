@@ -48,6 +48,7 @@ jobs:
           E2E_OUTPUT: /tmp/site-author-e2e
           E2E_BROWSER_CHANNEL: chrome
       - run: npm run test:e2e:carbon
+      - run: python3 -B -m unittest discover -s k8s/carbon/codex-collector
         env:
           E2E_BROWSER_CHANNEL: chrome
       - run: npm run test:e2e:photography
@@ -88,6 +89,7 @@ jobs:
           kubectl kustomize k8s/staging > /tmp/staging.yaml
           kubectl kustomize k8s/carbon > /tmp/carbon.yaml
           kubectl kustomize k8s/carbon/grafana > /tmp/carbon-grafana.yaml
+          kubectl kustomize k8s/carbon/codex-collector > /tmp/carbon-codex-collector.yaml
           git diff --check
   publish:
     if: github.event_name != 'pull_request'
