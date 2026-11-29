@@ -110,12 +110,12 @@
         <div><dt><a href="https://podcasts.saletesincere.fr/">Studio Sincère</a></dt><dd>J’héberge mes podcasts et ceux d’autres personnes. Penthouse sert les fichiers audio et vidéo depuis le stockage objet OVH.</dd>{{> carbon-app-estimate hosted.values.studio}}</div>
         <div><dt>Outils open source</dt><dd>Stirling PDF, KoboToolbox, Scrapling et SearXNG.</dd>{{> carbon-app-estimate hosted.values.openSource}}</div>
         <div><dt>Site local</dt><dd>Le site de la Chaufferie CIL.</dd>{{> carbon-app-estimate hosted.values.chaufferie}}</div>
-        <div><dt>Pro bono</dt><dd>Le site du <a href="https://gthf.fr/">Grand Tour des Hauts-de-France</a>.</dd>{{> carbon-app-estimate hosted.values.gthf}}</div>
+        <div><dt>Pro bono</dt><dd>Les environnements de test du site du <a href="https://gthf.fr/">Grand Tour des Hauts-de-France</a>.</dd>{{> carbon-app-estimate hosted.values.gthf}}</div>
         <div><dt>Infrastructure partagée</dt><dd>Kubernetes, les services communs, le repos et l’activité qui reste sans attribution.</dd>{{> carbon-app-estimate hosted.shared}}</div>
       </dl>
       <details class="carbon-month-activity carbon-hosted-method">
         <summary>Comment je répartis le CO₂e du processeur</summary>
-        <p>Toutes les cinq minutes, j’estime la part du processeur en activité, puis je la répartis selon le temps CPU consommé par chaque application. Le solde va dans l’infrastructure partagée. Les environnements de test hébergés ici sont comptés avec leur application. Le calcul couvre le processeur mesuré et utilise une <a href="https://github.com/sustainable-computing-io/kepler/blob/main/docs/developer/power-attribution-guide.md#attribution-formula">méthode inspirée de Kepler</a>.</p>
+        <p>Toutes les cinq minutes, j’estime la part des émissions liée à l’activité du processeur, puis je la répartis selon le temps CPU consommé par chaque application. Le solde va dans l’infrastructure partagée. Les environnements de test suivis ici sont comptés avec leur application. Le calcul couvre le processeur mesuré et utilise une <a href="https://github.com/sustainable-computing-io/kepler/blob/main/docs/developer/power-attribution-guide.md#attribution-formula">méthode inspirée de Kepler</a>.</p>
       </details>
     </section>
 
