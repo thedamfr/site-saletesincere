@@ -1,0 +1,616 @@
+{
+  "id": null,
+  "uid": "site-carbon-penthouse",
+  "title": "Penthouse · Bilan carbone et activité",
+  "description": "Énergie CPU mesurée, attribution indicative, trafic HTTP et activité des NVMe.",
+  "tags": [
+    "penthouse",
+    "carbone"
+  ],
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "time": {
+    "from": "now-1d/d",
+    "to": "now/d"
+  },
+  "timezone": "utc",
+  "refresh": "",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Énergie CPU",
+      "description": "Compteur RAPL du package CPU sur la période.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: kWh",
+          "decimals": 3,
+          "noValue": "Donnée indisponible",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(penthouse_cpu_energy_joules_total[$__range])) / 3600000",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "format": "time_series",
+          "legendFormat": ""
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "value",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "CO₂e CPU estimé",
+      "description": "Estimation existante à partir du compteur CPU et du facteur RTE.",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: g CO₂e",
+          "decimals": 2,
+          "noValue": "Donnée indisponible",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(sum_over_time(penthouse:cpu_electricity_estimated_grams_per_second[$__range])) * 30",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "format": "time_series",
+          "legendFormat": ""
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "value",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Couverture CO₂e",
+      "description": "Part de la période couverte par les évaluations disponibles toutes les 30 secondes.",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "noValue": "Donnée indisponible",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time(penthouse:cpu_electricity_estimated_grams_per_second[$__range])) * 30 / $__range_s * 100",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "format": "time_series",
+          "legendFormat": ""
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "value",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "bargauge",
+      "title": "Applications et infrastructure partagée",
+      "description": "Estimation par fenêtres de 5 minutes. Les parts sont calculées au prorata du temps CPU rapporté à la capacité logique. La ligne partagée inclut le repos et la charge sans attribution à ces applications.",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: g CO₂e",
+          "decimals": 3,
+          "noValue": "Donnée indisponible",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum_over_time((((label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"colossus-production\"}[5m]))), \"poste\", \"Colossus\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-saletesincere\"}[5m]))), \"poste\", \"saletesincere.fr\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"podcast-studio(-staging)?\"}[5m]))), \"poste\", \"Studio Sincère\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"kobotoolbox|stirling-pdf|penthouse-toolbelt\"}[5m]))), \"poste\", \"Outils open source\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-chaufferie-cil\"}[5m]))), \"poste\", \"Site local · Chaufferie CIL\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"gth(df|f)-(staging|qualification)\"}[5m]))), \"poste\", \"Pro bono · GTHF\", \"__name__\", \".*\")) * on() group_left() ((sum(sum_over_time(penthouse:cpu_electricity_estimated_grams_per_second[5m])) * 30) / on() (((count(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"})) and on() ((sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m]))) <= on() (count(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"}))) and on() (sum(label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"colossus-production\"}[5m]))), \"poste\", \"Colossus\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-saletesincere\"}[5m]))), \"poste\", \"saletesincere.fr\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"podcast-studio(-staging)?\"}[5m]))), \"poste\", \"Studio Sincère\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"kobotoolbox|stirling-pdf|penthouse-toolbelt\"}[5m]))), \"poste\", \"Outils open source\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-chaufferie-cil\"}[5m]))), \"poste\", \"Site local · Chaufferie CIL\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"gth(df|f)-(staging|qualification)\"}[5m]))), \"poste\", \"Pro bono · GTHF\", \"__name__\", \".*\")) <= on() (sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m])))))))))[${__range}:5m])) or label_replace(((sum_over_time((sum(sum_over_time(penthouse:cpu_electricity_estimated_grams_per_second[5m])) * 30)[${__range}:5m])) - on() (sum(sum_over_time((((label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"colossus-production\"}[5m]))), \"poste\", \"Colossus\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-saletesincere\"}[5m]))), \"poste\", \"saletesincere.fr\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"podcast-studio(-staging)?\"}[5m]))), \"poste\", \"Studio Sincère\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"kobotoolbox|stirling-pdf|penthouse-toolbelt\"}[5m]))), \"poste\", \"Outils open source\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-chaufferie-cil\"}[5m]))), \"poste\", \"Site local · Chaufferie CIL\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"gth(df|f)-(staging|qualification)\"}[5m]))), \"poste\", \"Pro bono · GTHF\", \"__name__\", \".*\")) * on() group_left() ((sum(sum_over_time(penthouse:cpu_electricity_estimated_grams_per_second[5m])) * 30) / on() (((count(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"})) and on() ((sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m]))) <= on() (count(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"}))) and on() (sum(label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"colossus-production\"}[5m]))), \"poste\", \"Colossus\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-saletesincere\"}[5m]))), \"poste\", \"saletesincere.fr\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"podcast-studio(-staging)?\"}[5m]))), \"poste\", \"Studio Sincère\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"kobotoolbox|stirling-pdf|penthouse-toolbelt\"}[5m]))), \"poste\", \"Outils open source\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-chaufferie-cil\"}[5m]))), \"poste\", \"Site local · Chaufferie CIL\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"gth(df|f)-(staging|qualification)\"}[5m]))), \"poste\", \"Pro bono · GTHF\", \"__name__\", \".*\")) <= on() (sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m])))))))))[${__range}:5m])) or on() (0 * (sum_over_time((sum(sum_over_time(penthouse:cpu_electricity_estimated_grams_per_second[5m])) * 30)[${__range}:5m]))))), \"poste\", \"Infrastructure partagée\", \"__name__\", \".*\")",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "format": "time_series",
+          "legendFormat": "{{poste}}"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "bargauge",
+      "title": "Activité des applications",
+      "description": "Vue agrandie des seules lignes applicatives du panneau de gauche. Les environnements de test sont regroupés avec leur application.",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: g CO₂e",
+          "decimals": 3,
+          "noValue": "Donnée indisponible",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum_over_time((((label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"colossus-production\"}[5m]))), \"poste\", \"Colossus\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-saletesincere\"}[5m]))), \"poste\", \"saletesincere.fr\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"podcast-studio(-staging)?\"}[5m]))), \"poste\", \"Studio Sincère\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"kobotoolbox|stirling-pdf|penthouse-toolbelt\"}[5m]))), \"poste\", \"Outils open source\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-chaufferie-cil\"}[5m]))), \"poste\", \"Site local · Chaufferie CIL\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"gth(df|f)-(staging|qualification)\"}[5m]))), \"poste\", \"Pro bono · GTHF\", \"__name__\", \".*\")) * on() group_left() ((sum(sum_over_time(penthouse:cpu_electricity_estimated_grams_per_second[5m])) * 30) / on() (((count(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"})) and on() ((sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m]))) <= on() (count(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"}))) and on() (sum(label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"colossus-production\"}[5m]))), \"poste\", \"Colossus\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-saletesincere\"}[5m]))), \"poste\", \"saletesincere.fr\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"podcast-studio(-staging)?\"}[5m]))), \"poste\", \"Studio Sincère\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"kobotoolbox|stirling-pdf|penthouse-toolbelt\"}[5m]))), \"poste\", \"Outils open source\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-chaufferie-cil\"}[5m]))), \"poste\", \"Site local · Chaufferie CIL\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"gth(df|f)-(staging|qualification)\"}[5m]))), \"poste\", \"Pro bono · GTHF\", \"__name__\", \".*\")) <= on() (sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m])))))))))[${__range}:5m])",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "format": "time_series",
+          "legendFormat": "{{poste}}"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "bargauge",
+      "title": "Détail de l’infrastructure partagée",
+      "description": "Socle au repos estimé selon le taux d’activité CPU. Une fenêtre non qualifiée reste dans la ligne partagée du panneau principal.",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: g CO₂e",
+          "decimals": 3,
+          "noValue": "Donnée indisponible",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum_over_time((((sum(sum_over_time(penthouse:cpu_electricity_estimated_grams_per_second[5m])) * 30) * on() (1 - ((sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m]))) / on() (((count(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"})) and on() ((sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m]))) <= on() (count(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"}))) and on() (sum(label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"colossus-production\"}[5m]))), \"poste\", \"Colossus\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-saletesincere\"}[5m]))), \"poste\", \"saletesincere.fr\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"podcast-studio(-staging)?\"}[5m]))), \"poste\", \"Studio Sincère\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"kobotoolbox|stirling-pdf|penthouse-toolbelt\"}[5m]))), \"poste\", \"Outils open source\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-chaufferie-cil\"}[5m]))), \"poste\", \"Site local · Chaufferie CIL\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"gth(df|f)-(staging|qualification)\"}[5m]))), \"poste\", \"Pro bono · GTHF\", \"__name__\", \".*\")) <= on() (sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m]))))))))))[${__range}:5m])",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "format": "time_series",
+          "legendFormat": "Socle au repos estimé"
+        },
+        {
+          "refId": "B",
+          "expr": "((sum_over_time((sum(sum_over_time(penthouse:cpu_electricity_estimated_grams_per_second[5m])) * 30)[${__range}:5m])) - on() (sum(sum_over_time((((label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"colossus-production\"}[5m]))), \"poste\", \"Colossus\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-saletesincere\"}[5m]))), \"poste\", \"saletesincere.fr\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"podcast-studio(-staging)?\"}[5m]))), \"poste\", \"Studio Sincère\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"kobotoolbox|stirling-pdf|penthouse-toolbelt\"}[5m]))), \"poste\", \"Outils open source\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-chaufferie-cil\"}[5m]))), \"poste\", \"Site local · Chaufferie CIL\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"gth(df|f)-(staging|qualification)\"}[5m]))), \"poste\", \"Pro bono · GTHF\", \"__name__\", \".*\")) * on() group_left() ((sum(sum_over_time(penthouse:cpu_electricity_estimated_grams_per_second[5m])) * 30) / on() (((count(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"})) and on() ((sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m]))) <= on() (count(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"}))) and on() (sum(label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"colossus-production\"}[5m]))), \"poste\", \"Colossus\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-saletesincere\"}[5m]))), \"poste\", \"saletesincere.fr\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"podcast-studio(-staging)?\"}[5m]))), \"poste\", \"Studio Sincère\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"kobotoolbox|stirling-pdf|penthouse-toolbelt\"}[5m]))), \"poste\", \"Outils open source\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-chaufferie-cil\"}[5m]))), \"poste\", \"Site local · Chaufferie CIL\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"gth(df|f)-(staging|qualification)\"}[5m]))), \"poste\", \"Pro bono · GTHF\", \"__name__\", \".*\")) <= on() (sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m])))))))))[${__range}:5m])) or on() (0 * (sum_over_time((sum(sum_over_time(penthouse:cpu_electricity_estimated_grams_per_second[5m])) * 30)[${__range}:5m]))))) - on() (sum_over_time((((sum(sum_over_time(penthouse:cpu_electricity_estimated_grams_per_second[5m])) * 30) * on() (1 - ((sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m]))) / on() (((count(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"})) and on() ((sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m]))) <= on() (count(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"}))) and on() (sum(label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"colossus-production\"}[5m]))), \"poste\", \"Colossus\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-saletesincere\"}[5m]))), \"poste\", \"saletesincere.fr\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"podcast-studio(-staging)?\"}[5m]))), \"poste\", \"Studio Sincère\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"kobotoolbox|stirling-pdf|penthouse-toolbelt\"}[5m]))), \"poste\", \"Outils open source\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"site-chaufferie-cil\"}[5m]))), \"poste\", \"Site local · Chaufferie CIL\", \"__name__\", \".*\") or label_replace((sum(rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",namespace=~\"gth(df|f)-(staging|qualification)\"}[5m]))), \"poste\", \"Pro bono · GTHF\", \"__name__\", \".*\")) <= on() (sum(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=~\"user|nice|system|irq|softirq|steal\"}[5m]))))))))))[${__range}:5m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "format": "time_series",
+          "legendFormat": "Activité et part non attribuée"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "text",
+      "title": "Applications hébergées",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 7
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "- **Colossus** livre mes clients et traite leurs fichiers, notamment les photos.\n- **[saletesincere.fr](https://saletesincere.fr)** est mon site public.\n- **Studio Sincère** héberge mes podcasts et ceux d’autres personnes.\n- **Outils open source** regroupe Stirling PDF, KoboToolbox, Scrapling et SearXNG.\n- **Site local** héberge le site de la Chaufferie CIL.\n- **Pro bono** héberge [GTHF](https://gthf.fr/), le Grand Tour des Hauts-de-France."
+      }
+    },
+    {
+      "id": 8,
+      "type": "bargauge",
+      "title": "Go HTTP servis par application",
+      "description": "Réponses effectivement servies par Traefik. Les accès directs au S3, les hits du cache en amont et les flux hors HTTP ont un autre périmètre.",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: Go",
+          "decimals": 3,
+          "noValue": "Donnée indisponible",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace((sum(increase(traefik_service_responses_bytes_total{job=\"traefik-http\",service=~\"colossus-production-.*\"}[$__range])) / 1e9), \"poste\", \"Colossus\", \"__name__\", \".*\") or label_replace((sum(increase(traefik_service_responses_bytes_total{job=\"traefik-http\",service=~\"site-saletesincere-.*\"}[$__range])) / 1e9), \"poste\", \"saletesincere.fr\", \"__name__\", \".*\") or label_replace((sum(increase(traefik_service_responses_bytes_total{job=\"traefik-http\",service=~\"podcast-studio-.*\"}[$__range])) / 1e9), \"poste\", \"Studio Sincère\", \"__name__\", \".*\") or label_replace((sum(increase(traefik_service_responses_bytes_total{job=\"traefik-http\",service=~\"(kobotoolbox|stirling-pdf|penthouse-toolbelt)-.*\"}[$__range])) / 1e9), \"poste\", \"Outils open source\", \"__name__\", \".*\") or label_replace((sum(increase(traefik_service_responses_bytes_total{job=\"traefik-http\",service=~\"site-chaufferie-cil-.*\"}[$__range])) / 1e9), \"poste\", \"Site local · Chaufferie CIL\", \"__name__\", \".*\") or label_replace((sum(increase(traefik_service_responses_bytes_total{job=\"traefik-http\",service=~\"gth(df|f)-(staging|qualification)-.*\"}[$__range])) / 1e9), \"poste\", \"Pro bono · GTHF\", \"__name__\", \".*\")",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "format": "time_series",
+          "legendFormat": "{{poste}}"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Trafic HTTP total Traefik",
+      "description": "Total par service Traefik. Il inclut les services qui n’ont pas de ligne applicative dans ce tableau.",
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: Go",
+          "decimals": 2,
+          "noValue": "Donnée indisponible",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(traefik_service_responses_bytes_total{job=\"traefik-http\"}[$__range])) / 1e9",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "format": "time_series",
+          "legendFormat": ""
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "value",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "NVMe physiques · Go lus",
+      "description": "Compteurs des deux périphériques physiques NVMe. Les volumes logiques RAID et les partitions sont exclus de ce comptage.",
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 12,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: Go",
+          "decimals": 2,
+          "noValue": "Donnée indisponible",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(node_disk_read_bytes_total{job=\"node-exporter\",device=~\"nvme[0-9]+n[0-9]+\"}[$__range])) / 1e9",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "format": "time_series",
+          "legendFormat": ""
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "value",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "NVMe physiques · Go écrits",
+      "description": "Compteurs des deux périphériques physiques NVMe. Les copies RAID figurent dans l’activité des disques physiques.",
+      "gridPos": {
+        "x": 12,
+        "y": 27,
+        "w": 12,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: Go",
+          "decimals": 2,
+          "noValue": "Donnée indisponible",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(node_disk_written_bytes_total{job=\"node-exporter\",device=~\"nvme[0-9]+n[0-9]+\"}[$__range])) / 1e9",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "format": "time_series",
+          "legendFormat": ""
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "value",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 12,
+      "type": "text",
+      "title": "Périmètre et données à raccorder",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 24,
+        "h": 7
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Serveur entier** · La mesure disponible couvre le CPU. La lecture locale BMC a renvoyé 0 W et les capteurs d’alimentation étaient sans lecture. Le rapport OVHcloud du serveur dédié peut fournir une estimation mensuelle d’usage.\n\n**Stockage objet OVH** · Colossus et Studio Sincère y conservent des médias. Les indicateurs à raccorder sont les Go-mois et les Go transférés dans le stockage distant. L’origine de Studio Sincère relaie les fichiers publics depuis S3, et certains fichiers Colossus passent directement entre navigateur et S3.\n\n**Attribution** · L’énergie par service est un modèle appliqué au CPU mesuré. Les volumes HTTP et disque décrivent l’activité. [Méthode Kepler](https://github.com/sustainable-computing-io/kepler/blob/main/docs/developer/power-attribution-guide.md#attribution-formula) · [Rapport OVHcloud](https://docs.ovhcloud.com/en/guides/account-and-service-management/managing-billing-payments-and-services/carbon-footprint)"
+      }
+    }
+  ]
+}

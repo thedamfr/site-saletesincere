@@ -41,6 +41,20 @@ Prometheus depuis `observability` à 00 h 10 UTC chaque jour. Il peut
 modifier uniquement la ConfigMap dédiée à Penthouse. La production et le
 staging montent les agrégats en lecture seule.
 
+
+La vue mensuelle présente le dernier bilan clos selon Europe/Paris. Elle
+affiche le dernier mois disponible si le mois attendu est encore à renseigner.
+Le registre privé conserve les missions et les facteurs d’émission. L’export
+public ne contient que les totaux par mois, poste et activité. Les noms des
+clients et les détails des événements restent dans le registre et dans l’export
+privé. Les heures de visio planifiées apparaissent en heures.
+
+Le tableau Grafana Penthouse distingue les mesures CPU, l’attribution estimée
+par application et les volumes HTTP et NVMe. L’infrastructure partagée inclut le
+socle au repos estimé. Le trafic et le stockage distant restent des indicateurs
+d’activité. La mesure électrique du châssis et les valeurs OVH par bucket
+restent à raccorder.
+
 ## Annexes
 
 ### Contrat de dépôt et validation
@@ -94,3 +108,34 @@ les périodes, le détail par équipement, la récupération après l’arrivée
 d’un relevé, les données publiques bornées et l’affichage mobile.
 
 [RTE éCO₂mix](https://www.rte-france.com/donnees-publications/eco2mix-donnees-temps-reel/emissions-co2-par-kwh-produit-france)
+
+
+### Actualiser le bilan mensuel
+
+Préparer un registre privé à partir des événements agenda et de leur
+qualification. Le registre contient `months` avec les champs `month` et
+`videoMinutes`, puis `activities` avec `id`, `month`, `category`, `kind`,
+`quantity`, `factorGrams` et, pour le registre privé, `client`. Chaque
+identifiant décrit une dépense unique. Les catégories sont `client`,
+`pro-bono` et `other`, et les postes `travel`, `meal`, `lodging` et
+`event`. Le facteur s’exprime en grammes de CO₂e par unité de quantité.
+
+`node scripts/export-carbon-months.mjs /chemin/prive/registre.json` émet
+les agrégats publics. Ajouter le résultat validé comme clé `monthly.json`
+de la ConfigMap carbone ou dans le répertoire monté en qualification.
+L’option `--private` produit un rapport par client à conserver dans le registre
+privé. La version de secours livrée contient les seuls agrégats d’octobre
+2026. La qualification des rendez-vous et l’exécution de l’export se font à
+la clôture du mois.
+
+### Tableau Grafana privé
+
+`kubectl kustomize k8s/carbon/grafana` rend la seule ConfigMap Grafana.
+Le tableau utilise la source `prometheus` et l’UID `site-carbon-penthouse`.
+Le calcul distribue les émissions estimées de l’activité CPU dans chaque
+fenêtre de cinq minutes, selon la part du temps CPU de chaque application.
+Les mesures incompatibles restent dans l’infrastructure partagée.
+Les Go HTTP servis s’appuient sur le service Traefik. Les téléchargements
+S3 directs et les cache hits externes suivent d’autres chemins.
+
+[Règle d’attribution Kepler](https://github.com/sustainable-computing-io/kepler/blob/main/docs/developer/power-attribution-guide.md#attribution-formula)

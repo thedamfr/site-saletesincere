@@ -138,3 +138,68 @@
   .carbon-cards { grid-template-columns: 1fr; }
   .carbon-card { min-height: 12rem; }
 }
+
+.carbon-monthly, .carbon-hosted {
+  margin-block: 2.5rem;
+  padding-block: 1.5rem;
+  border-block-start: 2px solid currentColor;
+}
+
+.carbon-monthly { border-block-start: 0; padding-block-start: 0; }
+.carbon-month-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .5rem 2rem;
+  margin-bottom: 1rem;
+}
+.carbon-month-header time { color: var(--muted); text-transform: capitalize; }
+.carbon-month-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 1.4rem 2.2rem;
+  padding: clamp(1rem, 3vw, 1.8rem);
+  border: 1px solid var(--line);
+  border-block-start: 4px solid var(--gold);
+  background: #efeadc;
+}
+.carbon-month-main .carbon-month-amount {
+  margin-bottom: .4rem;
+  font: 500 clamp(2.35rem, 6.2vw, 4.4rem)/1.04 Oswald, "Arial Narrow", sans-serif;
+}
+.carbon-month-main .carbon-month-video { margin-block-start: .65rem; color: var(--muted); }
+.carbon-breakdown { margin: 0; }
+.carbon-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .15rem .8rem;
+  padding: .46rem 0;
+  border-block-end: 1px solid var(--line);
+}
+.carbon-breakdown dd, .carbon-application-list dd { margin: 0; }
+.carbon-breakdown dd { font-weight: 600; }
+.carbon-month-activity { margin-top: .75rem; }
+.carbon-month-activity summary, .carbon-month-archive summary { cursor: pointer; font-weight: 600; }
+.carbon-month-activity summary:focus-visible, .carbon-month-archive summary:focus-visible {
+  outline: 3px solid #7b5221;
+  outline-offset: 4px;
+}
+.carbon-shell .carbon-month-note { margin-top: .7rem; color: var(--muted); }
+.carbon-month-archive { margin-top: 1.2rem; }
+.carbon-month-archive .carbon-month-grid { margin-top: .75rem; }
+
+.carbon-application-list { margin-block: 1rem 0; }
+.carbon-application-list > div {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr);
+  gap: .2rem 1.2rem;
+  padding: .7rem 0;
+  border-block-end: 1px solid var(--line);
+}
+.carbon-application-list dt { font-weight: 600; }
+
+@media (max-width: 560px) {
+  .carbon-month-grid, .carbon-application-list > div { grid-template-columns: 1fr; }
+}

@@ -407,6 +407,9 @@ const headerPartial = fs.readFileSync(
   "utf-8"
 );
 handlebars.registerPartial('header', headerPartial);
+handlebars.registerPartial('carbon-month-details', fs.readFileSync(
+  path.join(__dirname, 'server', 'views', 'partials', 'carbon-month-details.hbs'), 'utf8'
+));
 handlebars.registerPartial('footer', fs.readFileSync(
   path.join(__dirname, "server/views/partials/footer.hbs"),
   "utf-8"
