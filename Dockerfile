@@ -12,6 +12,7 @@ COPY server ./server
 COPY public ./public
 COPY sql ./sql
 COPY scripts/migrate.js ./scripts/migrate.js
+COPY scripts/export-carbon-penthouse.mjs ./scripts/export-carbon-penthouse.mjs
 COPY scripts/delivery/readiness.mjs ./scripts/delivery/readiness.mjs
 RUN npm run build
 

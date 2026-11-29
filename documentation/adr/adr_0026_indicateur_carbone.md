@@ -36,8 +36,10 @@ Home Assistant reste sur le réseau privé. Pour le raccordement futur, le
 producteur doit calculer le CO₂e par intervalle à partir des relevés
 d’énergie et du facteur applicable, déterminer l’équipement alimenté par
 chaque prise, puis exporter les totaux quotidiens. Les capteurs de
-température restent dans Home Assistant. La planification de l’export et le
-montage en lecture seule des agrégats sur OVH restent à déployer.
+température restent dans Home Assistant. Sur OVH, un CronJob interroge
+Prometheus depuis `observability` à 00 h 10 UTC chaque jour. Il peut
+modifier uniquement la ConfigMap dédiée à Penthouse. La production et le
+staging montent les agrégats en lecture seule.
 
 ## Annexes
 
@@ -61,6 +63,30 @@ L’exporteur Penthouse fournit un chemin de requête Prometheus avec
 lecture déjà autorisé de Prometheus, transmettre le corps JSON de la réponse
 à `node scripts/export-carbon-penthouse.mjs --write /chemin/prive`.
 L’exporteur vérifie la réponse et remplace uniquement `penthouse.json`.
+
+### Activation OVH
+
+Le service de livraison continue active l’image. Le raccordement de la
+collecte suit le [verrou commun de livraison](../livraison-continue.md).
+Appliquer uniquement les ressources carbone depuis la révision validée.
+Le fichier `snapshot-rbac.yaml` crée la ConfigMap et le compte dédié. Le
+CronJob doit utiliser le digest immuable de l’image qualifiée. Préparer son
+manifeste avec `kubectl set image --local -f k8s/carbon/cronjob.yaml
+publisher=ghcr.io/thedamfr/site-saletesincere@sha256:<digest> -o yaml`, puis
+vérifier le manifeste avant de l’appliquer. Le tag d’amorçage n’est pas une
+image de livraison.
+
+Lancer un premier Job depuis le CronJob et contrôler sa réussite ainsi que
+la présence du dernier jour UTC terminé dans la ConfigMap. Appliquer
+`k8s/carbon/web-mount-patch.yaml` au seul Deployment visé, avec
+`kubectl patch deployment <nom> --type=strategic --patch-file
+k8s/carbon/web-mount-patch.yaml -n site-saletesincere`. Le montage du
+répertoire entier permet au kubelet de propager les mises à jour sans
+redémarrage. Le test `npm run test:e2e:carbon` couvre cette lecture au
+niveau applicatif. En cas d’échec de collecte, l’ancien fichier reste
+disponible. Pour suspendre la collecte, utiliser le champ `spec.suspend`
+du seul CronJob carbone. Pour revenir sur le montage, retirer uniquement
+l’environnement et le volume carbone sous le verrou commun.
 
 Les commandes de qualification sont `npm run test:e2e:carbon` et
 `npm run test:e2e`. Le parcours ciblé couvre le lien dans le pied de page,

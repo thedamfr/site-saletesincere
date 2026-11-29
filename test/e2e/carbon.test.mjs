@@ -30,6 +30,7 @@ test('Golden Journey — footer, daily readings, change device and recover colle
   const base = await app.listen({ port: 0, host: '127.0.0.1' })
   const browser = await chromium.launch({
     chromiumSandbox: true,
+    channel: process.env.E2E_BROWSER_CHANNEL || undefined,
     executablePath: process.env.E2E_BROWSER_EXECUTABLE || undefined
   })
   t.after(() => browser.close())

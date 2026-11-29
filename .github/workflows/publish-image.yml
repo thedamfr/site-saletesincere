@@ -47,6 +47,9 @@ jobs:
         env:
           E2E_OUTPUT: /tmp/site-author-e2e
           E2E_BROWSER_CHANNEL: chrome
+      - run: npm run test:e2e:carbon
+        env:
+          E2E_BROWSER_CHANNEL: chrome
       - run: npm run test:e2e:photography
         env:
           PHOTOGRAPHY_E2E_OUTPUT: /tmp/site-photography-e2e
@@ -83,6 +86,7 @@ jobs:
         run: |
           kubectl kustomize k8s/ovh > /tmp/bootstrap.yaml
           kubectl kustomize k8s/staging > /tmp/staging.yaml
+          kubectl kustomize k8s/carbon > /tmp/carbon.yaml
           git diff --check
   publish:
     if: github.event_name != 'pull_request'
