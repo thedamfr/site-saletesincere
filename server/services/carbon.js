@@ -7,7 +7,7 @@ export const carbonDevices = [
   { id: 'm3-pro', name: 'M3 Pro', scope: 'MacBook Pro' },
   { id: 'meross', name: 'Prises Meross', scope: 'Équipements du bureau' }
 ]
-export const penthouseApplications = ['colossus', 'website', 'studio', 'openSource', 'chaufferie', 'gthf']
+export const penthouseApplications = ['colossus', 'website', 'studio', 'openSource', 'chaufferie', 'gthf', 'codex']
 
 export const secondsPerDay = 86400
 const maxSnapshotBytes = 16384
@@ -18,6 +18,7 @@ const formatCarbon = grams => grams >= 1000
   ? numberFormat.format(grams / 1000) + ' kg CO₂e'
   : numberFormat.format(grams) + ' g CO₂e'
 const shareFormat = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumSignificantDigits: 3 })
+const durationFormat = new Intl.DurationFormat('fr-FR', { style: 'short' })
 
 export function carbonDateRange(now, days) {
   const midnight = Math.floor(now.getTime() / (secondsPerDay * 1000)) * secondsPerDay
@@ -62,16 +63,27 @@ function dailyReading(date, reading) {
   }
 }
 
-export function normalizePenthouseAttribution(attribution, carbon) {
+export function normalizePenthouseAttribution(attribution, carbon, coveredSeconds) {
   if (!nonNegative(carbon) || !nonNegative(attribution?.idleGrams)) return null
-  const apps = Object.fromEntries(penthouseApplications.flatMap(id => {
+  const apps = Object.fromEntries(penthouseApplications.filter(id => id !== 'codex').flatMap(id => {
     const grams = attribution.apps?.[id]
     return nonNegative(grams) ? [[id, grams]] : []
   }))
   const appTotal = Object.values(apps).reduce((sum, grams) => sum + grams, 0)
-  const shared = carbon - appTotal
-  if (Object.keys(apps).length === 0 || shared < 0 || attribution.idleGrams > shared + 0.000001) return null
-  return { apps, idleGrams: Math.min(attribution.idleGrams, shared) }
+  let shared = carbon - appTotal
+  if (shared < 0 || attribution.idleGrams > shared + 0.000001) return null
+
+  const codex = attribution.apps?.codex
+  const codexCoveredSeconds = attribution.codexCoveredSeconds
+  const hasCodex = nonNegative(codex) && Number.isInteger(codexCoveredSeconds) &&
+    codexCoveredSeconds > 0 && codexCoveredSeconds <= coveredSeconds && codex <= shared &&
+    attribution.idleGrams <= shared - codex + 0.000001
+  if (hasCodex) {
+    apps.codex = codex
+    shared -= codex
+  }
+  if (Object.keys(apps).length === 0) return null
+  return { apps, idleGrams: Math.min(attribution.idleGrams, shared), ...(hasCodex ? { codexCoveredSeconds } : {}) }
 }
 
 function sumReadings(rows, key) {
@@ -108,6 +120,14 @@ function describeAttribution(rows, days) {
     shared -= grams
     values[id] = formatEstimate(grams)
   }
+  if (values.codex) {
+    const duration = attributed.reduce((sum, row) => sum + (row.attribution.codexCoveredSeconds ?? 0), 0)
+    values.codex.coverage = durationFormat.format({
+      hours: Math.floor(duration / 3600),
+      minutes: Math.floor(duration % 3600 / 60),
+      seconds: duration % 60
+    })
+  }
   const idle = attributed.reduce((sum, row) => sum + row.attribution.idleGrams, 0)
   return {
     available: true,
@@ -126,7 +146,7 @@ export async function buildCarbonPage({ directory, days, selected, now }) {
     const rows = dates.map(date => {
       const reading = snapshot.get(date.day)
       const row = dailyReading(date, reading)
-      if (device.id === 'penthouse') row.attribution = normalizePenthouseAttribution(reading?.attribution, row.carbon)
+      if (device.id === 'penthouse') row.attribution = normalizePenthouseAttribution(reading?.attribution, row.carbon, row.seconds)
       return row
     })
     const carbon = sumReadings(rows, 'carbon')

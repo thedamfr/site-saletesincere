@@ -76,6 +76,36 @@ test('the publisher adds matching daily application and idle totals without serv
   ] })
 })
 
+test('the publisher moves only the measured Codex share out of shared infrastructure', async () => {
+  const previous = end - 86400
+  const older = previous - 86400
+  let published
+  const request = async (url, options) => {
+    if (options.method === 'PATCH') {
+      published = JSON.parse(JSON.parse(options.body).data['penthouse.json'])
+      return Response.json({})
+    }
+    const query = new URL(url).searchParams.get('query')
+    assert.match(query, /penthouse_codex_cpu_seconds_total\{job="penthouse-codex"\}/)
+    assert.match(query, /count_over_time\(penthouse_codex_cpu_seconds_total/)
+    return prometheusResult([
+      { metric: { carbon_field: 'carbon' }, values: [[end, '10'], [previous, '10'], [older, '10']] },
+      { metric: { carbon_field: 'samples' }, values: [[end, '2880'], [previous, '2880'], [older, '2880']] },
+      { metric: { carbon_field: 'app_colossus' }, values: [[end, '2'], [previous, '2'], [older, '2']] },
+      { metric: { carbon_field: 'app_codex', internal: 'private-process' }, values: [[end, '1'], [previous, '0'], [older, '5']] },
+      { metric: { carbon_field: 'codex_samples' }, values: [[end, '120'], [previous, '10'], [older, '10']] },
+      { metric: { carbon_field: 'idle' }, values: [[end, '6'], [previous, '6'], [older, '6']] }
+    ])
+  }
+
+  await publishSnapshot({ now, token: 'fixture-token', request })
+  assert.deepEqual(published.days.map(day => [day.co2Grams, day.attribution]), [
+    [10, { apps: { colossus: 2, codex: 1 }, idleGrams: 6, codexCoveredSeconds: 3600 }],
+    [10, { apps: { colossus: 2, codex: 0 }, idleGrams: 6, codexCoveredSeconds: 300 }],
+    [10, { apps: { colossus: 2 }, idleGrams: 6 }]
+  ])
+})
+
 test('the publisher fails if Kubernetes refuses the update', async () => {
   const request = async (url, options) => options.method === 'PATCH'
     ? new Response(null, { status: 403 })
