@@ -59,9 +59,10 @@ La sélection explicite de Penthouse ouvre la ventilation CPU sur 7 ou
 30 jours, en CO₂e et en parts du total des jours ventilés. Les liens de
 période conservent la sélection. La vue indique les jours disponibles
 et conserve la liste des applications en cas de lacune.
-Codex tourne aussi dans des sessions locales dont le CPU est compris dans
-le solde partagé. Une ventilation dédiée demande un compteur qui isole ses
-processus et leurs outils du reste des sessions du serveur.
+La ligne Codex mesure le service distant géré de Penthouse et les outils
+qui restent dans son groupe système. Les lancements SSH indépendants et
+les outils qui quittent ce groupe restent dans l’infrastructure partagée.
+Les périodes précédant la première collecte restent indisponibles.
 
 ## Annexes
 
@@ -153,3 +154,21 @@ Les Go HTTP servis s’appuient sur le service Traefik. Les téléchargements
 S3 directs et les cache hits externes suivent d’autres chemins.
 
 [Règle d’attribution Kepler](https://github.com/sustainable-computing-io/kepler/blob/main/docs/developer/power-attribution-guide.md#attribution-formula)
+
+### Compteur Codex
+
+Le namespace `observability` contient un collecteur dédié et privé, rendu
+par `kubectl kustomize k8s/carbon/codex-collector`. Il lit le compteur CPU
+hiérarchique de `penthouse-codex-recovery.service`, via `cpu.stat`, et
+expose `penthouse_codex_cpu_seconds_total` au Job Prometheus
+`penthouse-codex` toutes les 30 secondes. La collecte ne modifie aucun
+processus Codex et ne nécessite ni redémarrage du service ni jeton de
+compte Kubernetes. Le compteur absent reste sans échantillon.
+
+La ventilation ajoute cette part seulement sur des fenêtres valides et
+dans la charge active disponible après attribution aux autres applications.
+Elle préserve le total du processeur et le repos. Le site utilise les jours
+UTC clos et le tableau Grafana montre aussi la mesure récente. Pour une
+recette locale, lancer `python3 -B -m unittest discover -s
+k8s/carbon/codex-collector`. Pour revenir sur l’instrumentation, retirer
+le seul collecteur dédié dans le cadre du retour arrière autorisé.

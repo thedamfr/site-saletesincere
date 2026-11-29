@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: penthouse-codex-collector
+  labels:
+    app.kubernetes.io/name: penthouse-codex
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: penthouse-codex
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: penthouse-codex
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: game-prod-ovh-gra
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: collector
+          image: docker.io/library/python:3.14-alpine@sha256:5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67
+          command: ["python", "-B", "/collector/collector.py"]
+          ports:
+            - name: metrics
+              containerPort: 9103
+          volumeMounts:
+            - name: collector
+              mountPath: /collector
+              readOnly: true
+            - name: cpu-cgroups
+              mountPath: /host-system-slice
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          resources:
+            requests:
+              cpu: 5m
+              memory: 24Mi
+            limits:
+              cpu: 50m
+              memory: 48Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+      volumes:
+        - name: collector
+          configMap:
+            name: penthouse-codex-collector
+        # Mount the parent so a cgroup recreated by systemd is visible on the next scrape.
+        - name: cpu-cgroups
+          hostPath:
+            path: /sys/fs/cgroup/system.slice
+            type: Directory
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: penthouse-codex-collector
+  labels:
+    release: observability
+spec:
+  jobLabel: app.kubernetes.io/name
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: penthouse-codex
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 30s
+      scrapeTimeout: 5s
+      path: /metrics
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: penthouse-codex-collector
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: penthouse-codex
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              prometheus: observability-prometheus
+      ports:
+        - port: 9103
+          protocol: TCP
+  egress: []

@@ -17,22 +17,42 @@ const namespaces = {
   gthf: 'gth(df|f)-(staging|qualification)'
 }
 const withField = (expression, field) => `label_replace((${expression}),"carbon_field","${field}","__name__",".*")`
-const sumWindows = expression => `sum_over_time((${expression})[1d:5m])`
-const appRates = penthouseApplications.map(id => withField(
-  `sum(rate(container_cpu_usage_seconds_total{job="kubelet",metrics_path="/metrics/cadvisor",container!="",container!="POD",namespace=~"${namespaces[id]}"}[5m]))`,
-  `app_${id}`
-)).join(' or ')
-const capacity = 'count(node_cpu_seconds_total{job="node-exporter",mode="idle"})'
-const active = 'sum(rate(node_cpu_seconds_total{job="node-exporter",mode=~"user|nice|system|irq|softirq|steal"}[5m]))'
-const eligibleCapacity = `(${capacity}) and on() ((${active}) <= on() (${capacity})) and on() (sum(${appRates}) <= on() (${active}))`
-const windowGrams = `sum(sum_over_time(${carbonRate}[5m])) * ${stepSeconds}`
-// (active cores / capacity) × (app cores / active cores) simplifies to app cores / capacity.
-const appGrams = sumWindows(`(${appRates}) * on() group_left() ((${windowGrams}) / on() (${eligibleCapacity}))`)
+export function penthouseAttributionQueries({ range = '1d', label = 'carbon_field', name = id => `app_${id}` } = {}) {
+  const sumWindows = expression => `sum_over_time((${expression})[${range}:5m])`
+  const containerMetric = 'container_cpu_usage_seconds_total{job="kubelet",metrics_path="/metrics/cadvisor",container!="",container!="POD",'
+  const kubernetesRate = namespaces => `sum(rate(${containerMetric}namespace=~"${namespaces}"}[5m]))`
+  const nameApp = (expression, id) => `label_replace((${expression}),"${label}","${name(id)}","__name__",".*")`
+  const kubernetesApps = Object.entries(namespaces).map(([id, pattern]) => nameApp(kubernetesRate(pattern), id)).join(' or ')
+  const kubernetesTotal = kubernetesRate(Object.values(namespaces).join('|'))
+  const capacity = 'count(node_cpu_seconds_total{job="node-exporter",mode="idle"})'
+  const active = 'sum(rate(node_cpu_seconds_total{job="node-exporter",mode=~"user|nice|system|irq|softirq|steal"}[5m]))'
+  const eligibleCapacity = `(${capacity}) and on() ((${active}) <= on() (${capacity})) and on() ((${kubernetesTotal}) <= on() (${active}))`
+  const windowGrams = `sum(sum_over_time(${carbonRate}[5m])) * ${stepSeconds}`
+
+  const codexCounter = 'penthouse_codex_cpu_seconds_total{job="penthouse-codex"}'
+  const freshCodex = `rate(${codexCounter}[5m]) and (count_over_time(${codexCounter}[5m]) >= 10) and (time() - timestamp(${codexCounter}) < 60)`
+  const codexCpuRate = `sum(${freshCodex}) and on() (count(${freshCodex}) == 1)`
+  // An invalid Codex window remains shared without affecting the Kubernetes or idle estimates.
+  const eligibleCodex = `(${codexCpuRate}) and on() (((${kubernetesTotal}) + on() (${codexCpuRate})) <= on() (${active}))`
+  const appRates = `(${kubernetesApps}) or ${nameApp(eligibleCodex, 'codex')}`
+
+  // (active cores / capacity) × (app cores / active cores) simplifies to app cores / capacity.
+  return {
+    appGrams: sumWindows(`(${appRates}) * on() group_left() ((${windowGrams}) / on() (${eligibleCapacity}))`),
+    idleGrams: sumWindows(`(${windowGrams}) * on() (1 - ((${active}) / on() (${eligibleCapacity})))`),
+    totalGrams: sumWindows(windowGrams),
+    codexSamples: sumWindows(`sum(count_over_time(${carbonRate}[5m])) and on() (${eligibleCapacity}) and on() (${eligibleCodex})`),
+    codexCpuRate
+  }
+}
+
+const { appGrams, idleGrams, codexSamples } = penthouseAttributionQueries()
 const fields = {
   energy: 'sum(increase(penthouse_cpu_energy_joules_total{job="penthouse-energy"}[1d])) / 3600000',
   carbon: `sum(sum_over_time(${carbonRate}[1d])) * ${stepSeconds}`,
   samples: `sum(count_over_time(${carbonRate}[1d]))`,
-  idle: sumWindows(`(${windowGrams}) * on() (1 - ((${active}) / on() (${eligibleCapacity})))`)
+  idle: idleGrams,
+  codex_samples: codexSamples
 }
 const knownFields = new Set([...Object.keys(fields), ...penthouseApplications.map(id => `app_${id}`)])
 
@@ -90,7 +110,12 @@ function project(result, now) {
     if (energyKwh === null && !isCovered) return []
     const row = { day, energyKwh, co2Grams: isCovered ? co2Grams : null, coveredSeconds: isCovered ? coveredSeconds : 0 }
     const apps = Object.fromEntries(penthouseApplications.map(id => [id, seriesByField.get(`app_${id}`)?.get(timestamp)]))
-    const attribution = normalizePenthouseAttribution({ apps, idleGrams: seriesByField.get('idle')?.get(timestamp) }, row.co2Grams)
+    const codexSamples = seriesByField.get('codex_samples')?.get(timestamp)
+    const attribution = normalizePenthouseAttribution({
+      apps,
+      idleGrams: seriesByField.get('idle')?.get(timestamp),
+      codexCoveredSeconds: Number.isInteger(codexSamples) ? codexSamples * stepSeconds : 0
+    }, row.co2Grams, row.coveredSeconds)
     if (attribution) row.attribution = attribution
     return [row]
   })

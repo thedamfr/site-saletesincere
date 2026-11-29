@@ -79,13 +79,32 @@ test('Golden Journey — footer, daily readings, change device and recover colle
   await hosted.getByText('Donnée indisponible', { exact: true }).first().waitFor()
   const codex = hosted.locator('dl > div').filter({ has: page.getByText('Codex', { exact: true }) })
   await codex.getByText('Donnée indisponible', { exact: true }).waitFor()
-  assert.match(await codex.textContent(), /compris dans l’infrastructure partagée/)
+  assert.match(await codex.textContent(), /sur Penthouse dans le groupe de l’instance distante/)
   assert.doesNotMatch(await page.content(), /private-namespace/)
   assert.equal((await page.request.get(base + '/penthouse.json')).status(), 404)
   await page.getByRole('link', { name: '7 jours', exact: true }).first().click()
   await hosted.getByText('4 g CO₂e', { exact: true }).waitFor()
   await hosted.getByText('28 g CO₂e', { exact: true }).waitFor()
   assert.match(await hosted.textContent(), /1 jour avec une répartition sur 7/)
+
+  await writeFile(updatedPenthouse, JSON.stringify({ days: [
+    { day: '2026-11-26', energyKwh: 1.5, co2Grams: 32, coveredSeconds: 86400,
+      attribution: { apps: { colossus: 4, studio: 0, codex: 0 }, idleGrams: 22, codexCoveredSeconds: 3600 } },
+    { day: '2026-11-05', energyKwh: 2, co2Grams: 12, coveredSeconds: 43200,
+      attribution: { apps: { colossus: 2, codex: 1 }, idleGrams: 8, codexCoveredSeconds: 1800 } }
+  ] }))
+  await rename(updatedPenthouse, join(directory, 'penthouse.json'))
+  await page.reload()
+  await codex.getByText('0 g CO₂e', { exact: true }).waitFor()
+  await codex.getByText('Mesure sur 1 h', { exact: true }).waitFor()
+  await page.getByRole('link', { name: '30 jours', exact: true }).click()
+  await codex.getByText('1 g CO₂e', { exact: true }).waitFor()
+  await codex.getByText('Mesure sur 1 h et 30 min', { exact: true }).waitFor()
+  const shared = hosted.locator('dl > div').filter({ has: page.getByText('Infrastructure partagée', { exact: true }) })
+  await shared.getByText('37 g CO₂e', { exact: true }).waitFor()
+  await shared.getByText('dont 30 g CO₂e au repos estimé', { exact: true }).waitFor()
+  await page.getByText('44 g CO₂e', { exact: true }).waitFor()
+  await page.getByRole('link', { name: '7 jours', exact: true }).click()
 
   await page.getByRole('link', { name: 'Voir les relevés de Frigo', exact: true }).click()
   await page.getByRole('heading', { name: 'Relevés de Frigo' }).waitFor()

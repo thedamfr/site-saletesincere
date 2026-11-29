@@ -3,6 +3,7 @@
   {{#if amount}}
   <strong>{{amount}}</strong>{{#if share}} <span class="carbon-app-share">({{share}})</span>{{/if}}
   {{#if idle}}<small>dont {{idle}} au repos estimé</small>{{/if}}
+  {{#if coverage}}<small>Mesure sur {{coverage}}</small>{{/if}}
   {{else}}
   <span class="carbon-empty">Donnée indisponible</span>
   {{/if}}
