@@ -74,6 +74,8 @@ spec:
             - secretRef:
                 name: site-saletesincere-staging-app
           env:
+            - name: CARBON_SNAPSHOT_DIRECTORY
+              value: /var/run/site-carbon
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
@@ -122,6 +124,9 @@ spec:
             seccompProfile:
               type: RuntimeDefault
           volumeMounts:
+            - name: carbon-snapshot
+              mountPath: /var/run/site-carbon
+              readOnly: true
             - name: tmp
               mountPath: /tmp
       securityContext:
@@ -129,6 +134,10 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       terminationGracePeriodSeconds: 30
       volumes:
+        - name: carbon-snapshot
+          configMap:
+            name: site-carbon-penthouse
+            optional: true
         - name: tmp
           emptyDir:
             sizeLimit: 256Mi

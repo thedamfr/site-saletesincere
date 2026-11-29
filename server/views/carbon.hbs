@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon électricité et son carbone | Saleté Sincère</title>
+  <meta name="description" content="L’électricité de mes machines et les émissions de CO₂e associées.">
+  <link rel="canonical" href="https://saletesincere.fr/carbone">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/carbone.css">
+  <link rel="stylesheet" href="/site-header.css?v=1">
+  <link rel="stylesheet" href="/site-footer.css?v=1">
+</head>
+<body class="carbon-page">
+  <a class="carbon-skip" href="#contenu">Aller au contenu</a>
+  {{> header}}
+  <main id="contenu" class="carbon-shell">
+    <header class="carbon-intro">
+      <h1>Mon électricité<br>et son carbone</h1>
+      <p>Combien d’électricité consomment mes machines, et quelles émissions de CO₂e peut-on attribuer à leur usage ?</p>
+    </header>
+
+    <section aria-labelledby="carbon-period">
+      <div class="carbon-period">
+        <div>
+          <h2 id="carbon-period">Par équipement</h2>
+          <p>Du <time datetime="{{range.first.day}}">{{range.first.label}}</time> au <time datetime="{{range.last.day}}">{{range.last.label}}</time> · UTC</p>
+        </div>
+        <nav class="carbon-period-links" aria-label="Période des relevés">
+          {{#each periods}}
+          <a href="/carbone?jours={{period}}&amp;poste={{selected}}"{{#if current}} aria-current="page"{{/if}}>{{period}} jours</a>
+          {{/each}}
+        </nav>
+      </div>
+      <div class="carbon-cards">
+        {{#each cards}}
+        <article class="carbon-card{{#if selected}} carbon-card-selected{{/if}}">
+          <header>
+            <h3>{{name}}</h3>
+            <p>{{scope}}</p>
+          </header>
+          {{#if available}}
+            {{#if carbon}}<p class="carbon-value">{{carbon}}</p>{{else}}<p class="carbon-empty">Estimation CO₂e indisponible</p>{{/if}}
+            {{#if energy}}<p>{{energy}} relevés</p>{{else}}<p>Énergie indisponible</p>{{/if}}
+            {{#if coverage}}<p class="carbon-coverage">{{coverage}} de la période couverte</p>{{/if}}
+          {{else}}
+            <p class="carbon-empty">Aucun relevé disponible</p>
+          {{/if}}
+          <a class="carbon-detail" href="/carbone?jours={{../days}}&amp;poste={{id}}#releves"{{#if selected}} aria-current="location"{{/if}}>Voir les relevés<span class="carbon-sr"> de {{name}}</span></a>
+        </article>
+        {{/each}}
+      </div>
+    </section>
+
+    <section class="carbon-history" id="releves" aria-labelledby="carbon-history-title">
+      <div class="carbon-history-title">
+        <h2 id="carbon-history-title">Relevés de {{selected.name}}</h2>
+        {{#if selected.source}}<p>{{selected.source}}</p>{{/if}}
+      </div>
+      {{#if selected.available}}
+      <table>
+        <caption class="carbon-sr">Énergie, émissions estimées et couverture par jour</caption>
+        <thead><tr><th scope="col">Jour (UTC)</th><th scope="col">Énergie</th><th scope="col">CO₂e</th><th scope="col">Couverture</th></tr></thead>
+        <tbody>
+          {{#each history}}
+          <tr>
+            <th scope="row"><time datetime="{{day}}">{{label}}</time></th>
+            <td>{{#if energy}}{{energy}}{{else}}—{{/if}}</td>
+            <td class="carbon-table-value">
+              {{#if carbon}}<meter aria-hidden="true" min="0" max="1" value="{{bar}}"></meter>{{carbon}}{{else}}—{{/if}}
+            </td>
+            <td>{{#if coverage}}{{coverage}}{{else}}—{{/if}}</td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+      {{else}}
+      <p>Aucun relevé disponible pour cet équipement sur cette période.</p>
+      {{/if}}
+    </section>
+
+    <section class="carbon-method" aria-labelledby="carbon-method-title">
+      <h2 id="carbon-method-title">Comment je compte</h2>
+      <p>Je multiplie l’énergie consommée par l’intensité carbone de l’électricité au moment du relevé. Pour Penthouse, le compteur mesure le processeur. L’estimation reprend le calcul de mon tableau Grafana avec l’intensité de la production électrique française publiée par <a href="https://www.rte-france.com/donnees-publications/eco2mix-donnees-temps-reel/emissions-co2-par-kwh-produit-france">RTE éCO₂mix</a>.</p>
+      <p>La couverture indique la part de la période où l’estimation était possible. Les chiffres concernent l’usage électrique. La fabrication des appareils et les émissions liées aux importations d’électricité restent hors de ce calcul pour Penthouse.</p>
+      <p>Les équipements sont affichés séparément, car un appareil peut aussi être compté dans une prise.</p>
+    </section>
+  </main>
+  {{> footer}}
+</body>
+</html>

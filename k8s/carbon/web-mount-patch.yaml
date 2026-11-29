@@ -1,0 +1,17 @@
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          env:
+            - name: CARBON_SNAPSHOT_DIRECTORY
+              value: /var/run/site-carbon
+          volumeMounts:
+            - name: carbon-snapshot
+              mountPath: /var/run/site-carbon
+              readOnly: true
+      volumes:
+        - name: carbon-snapshot
+          configMap:
+            name: site-carbon-penthouse
+            optional: true

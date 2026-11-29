@@ -103,6 +103,8 @@ de livraison et les résultats de recette restent dans les guides opérationnels
 ### 📊 Analytics & Stats
 - [ADR-0015](./adr_0015_op3_stats_integration.md) - Preuve sociale podcast via cache OP3
 
+- [ADR 0026 — Indicateur carbone du site](adr_0026_indicateur_carbone.md)
+
 ## ✍️ Créer un nouvel ADR
 
 1. **Numéroter** : Prendre le prochain numéro (0005, 0006...)

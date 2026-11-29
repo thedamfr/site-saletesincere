@@ -14,7 +14,7 @@ for (const filename of await readdir(new URL('partials/', directory))) {
 const expectedLinks = [
   ['Accueil', '/'], ['Photographie', '/photographie'], ['Podcast', '/podcast'],
   ['À propos', '/damien-cavailles'], ['Laboratoire du geste', '/laboratoire-du-geste'],
-  ['Contact', '/#contact'], ["Besoin d'un producteur sur mon podcast ?", '/offre-production-podcast/']
+  ['Bilan carbone', '/carbone'], ['Contact', '/#contact'], ["Besoin d'un producteur sur mon podcast ?", '/offre-production-podcast/']
 ]
 const attributes = tag => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(match => [match[1], match[2]]))
 const text = html => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
