@@ -13,7 +13,7 @@
       {{/each}}
       <div>
         <dt>Visio et webinaires</dt><dd>{{#if video}}{{video.value}}{{else}}Hors total{{/if}}</dd>
-        <dd class="carbon-row-note">{{#if video}}{{video.duration}} planifiées dans mon agenda. Le total inclut ma part du réseau et des centres de données, estimée à <a href="https://impactco2.fr/outils/usagenumerique/visioconference">6,8 g CO₂e/h en Wi-Fi et vidéo basse définition</a>.{{else}}Durée non renseignée dans mon agenda.{{/if}}</dd>
+        <dd class="carbon-row-note">{{#if video}}{{video.duration}} planifiées dans mon agenda. Pour le réseau et les centres de données, je compte environ <a href="https://impactco2.fr/outils/usagenumerique/visioconference">{{video.hourlyRate}} par heure en HD sur réseau fixe</a>. Le switch Ethernet 10 Gbit/s du bureau sera mesuré à la prise.{{else}}Durée non renseignée dans mon agenda.{{/if}}</dd>
       </div>
     </dl>
     {{#if categories}}
