@@ -26,20 +26,6 @@
   <h3>Que changent le train et les repas végétariens ?</h3>
   <div class="carbon-comparison-grid">
     <div>
-      <h4>Repas végétariens</h4>
-      <p>Un repas végétarien type représente {{mealComparison.perMeal.vegetarian}}, soit {{mealComparison.perMeal.chickenGap}} de moins qu’un repas au poulet et {{mealComparison.perMeal.beefGap}} de moins qu’un repas au bœuf.</p>
-      {{#with mealComparison.month}}
-      <p>Pour les <strong>{{count}} repas</strong> comptés ce mois, j’estime l’empreinte des repas végétariens à <strong>{{vegetarian}}</strong>.</p>
-      <dl class="carbon-breakdown">
-        <div><dt>Avec du poulet</dt><dd>{{chicken}}</dd></div>
-        <div><dt>Écart estimé avec le poulet</dt><dd>{{chickenGap}}</dd></div>
-        <div><dt>Avec du bœuf</dt><dd>{{beef}}</dd></div>
-        <div><dt>Écart estimé avec le bœuf</dt><dd>{{beefGap}}</dd></div>
-      </dl>
-      {{/with}}
-      <p class="carbon-comparison-source"><a href="https://impactco2.fr/outils/alimentation">Repas types de l’ADEME</a></p>
-    </div>
-    <div>
       <h4>Train ou voiture</h4>
       {{#with trainComparison.month}}
       <p>J’ai compté <strong>{{kilometers}} km en train</strong>. La comparaison utilise la même distance en voiture diesel moyenne, avec une personne à bord. La distance par la route peut différer.</p>
@@ -52,6 +38,20 @@
       <p>Pour 100 km avec une personne à bord{{#with trainComparison.reference}}, je compare {{tgv}} en TGV et {{ter}} en TER à {{car}} en voiture diesel moyenne{{/with}}.</p>
       {{/with}}
       <p class="carbon-comparison-source"><a href="https://impactco2.fr/outils/transport">Facteurs de transport de l’ADEME</a></p>
+    </div>
+    <div>
+      <h4>Repas végétariens</h4>
+      <p>Un repas végétarien type représente {{mealComparison.perMeal.vegetarian}}, soit {{mealComparison.perMeal.chickenGap}} de moins qu’un repas au poulet et {{mealComparison.perMeal.beefGap}} de moins qu’un repas au bœuf.</p>
+      {{#with mealComparison.month}}
+      <p>Pour les <strong>{{count}} repas</strong> comptés ce mois, j’estime l’empreinte des repas végétariens à <strong>{{vegetarian}}</strong>.</p>
+      <dl class="carbon-breakdown">
+        <div><dt>Avec du poulet</dt><dd>{{chicken}}</dd></div>
+        <div><dt>Écart estimé avec le poulet</dt><dd>{{chickenGap}}</dd></div>
+        <div><dt>Avec du bœuf</dt><dd>{{beef}}</dd></div>
+        <div><dt>Écart estimé avec le bœuf</dt><dd>{{beefGap}}</dd></div>
+      </dl>
+      {{/with}}
+      <p class="carbon-comparison-source"><a href="https://impactco2.fr/outils/alimentation">Repas types de l’ADEME</a></p>
     </div>
   </div>
   <p class="carbon-comparison-note">Les écarts correspondent à des scénarios de comparaison. Le total mensuel additionne les émissions de mes activités documentées.</p>

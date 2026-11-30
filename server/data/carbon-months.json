@@ -21,6 +21,11 @@
           "grams": 6595.43
         },
         "vegetarianMeals": 7
+      },
+      "material": {
+        "amortizedGrams": 19547.8,
+        "oneOffGrams": 9509.71,
+        "partial": true
       }
     }
   ]

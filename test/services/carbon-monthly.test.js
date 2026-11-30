@@ -7,7 +7,8 @@ import { buildMonthlyCarbon, projectMonthlyCarbon, projectMonthlyClients } from 
 
 test('the private register exports totals without client, itinerary or equipment identifiers', () => {
   const register = {
-    months: [{ month: '2026-10', videoMinutes: 835 }],
+    months: [{ month: '2026-10', videoMinutes: 835,
+      material: { amortizedGrams: 1850, oneOffGrams: 720, partial: true, inventory: 'Private equipment' } }],
     activities: [
       { id: 'invoice-1', month: '2026-10', category: 'client', kind: 'travel', mode: 'train', quantity: 450, factorGrams: 2.93, client: 'Private client' },
       { id: 'taxi-1', month: '2026-10', category: 'client', kind: 'travel', mode: 'car', quantity: 6, factorGrams: 142, itinerary: 'Private address' },
@@ -21,7 +22,8 @@ test('the private register exports totals without client, itinerary or equipment
     totalGrams: 3020.5,
     kinds: { travel: 2170.5, meal: 850, lodging: 0, event: 0 },
     categories: { client: 2170.5, 'pro-bono': 850, other: 0 },
-    comparisons: { vegetarianMeals: 1, train: { kilometers: 450, grams: 1318.5 } }
+    comparisons: { vegetarianMeals: 1, train: { kilometers: 450, grams: 1318.5 } },
+    material: { amortizedGrams: 1850, oneOffGrams: 720, partial: true }
   })
   assert.doesNotMatch(JSON.stringify(result), /Private|invoice-1|taxi-1/)
   assert.deepEqual(projectMonthlyClients(register).months[0].clients.map(({ label, totalGrams }) => [label, totalGrams]), [
@@ -72,4 +74,25 @@ test('the rail comparison uses the same distance as the documented train subset'
     kilometers: '100', train: '2,77 kg CO₂e', car: '14,23 kg CO₂e', gap: '11,46 kg CO₂e'
   })
   assert.deepEqual(latest.kinds, [{ label: 'Déplacements', value: '2,8 kg CO₂e' }])
+})
+
+test('the material total follows its latest documented month independently of professional activity', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'site-carbon-material-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  await writeFile(join(directory, 'monthly.json'), JSON.stringify({ months: [
+    { month: '2026-11', totalGrams: 5500, material: { amortizedGrams: -10, oneOffGrams: 0, partial: false } },
+    { month: '2026-12', material: { amortizedGrams: 19800, oneOffGrams: 0, partial: false } }
+  ] }))
+  const december = await buildMonthlyCarbon(directory, new Date('2026-12-03T00:00:00Z'))
+  assert.equal(december.latest.month, '2026-11')
+  assert.deepEqual(december.material, {
+    month: '2026-10', label: 'octobre 2026', amortized: '19,55 kg CO₂e', oneOff: '9,51 kg CO₂e',
+    total: '29,06 kg CO₂e', partial: true
+  })
+  const january = await buildMonthlyCarbon(directory, new Date('2027-01-03T00:00:00Z'))
+  assert.equal(january.latest.month, '2026-11')
+  assert.deepEqual(january.material, {
+    month: '2026-12', label: 'décembre 2026', amortized: '19,8 kg CO₂e', oneOff: '0 kg CO₂e',
+    total: '19,8 kg CO₂e', partial: false
+  })
 })

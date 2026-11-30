@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mon bilan carbone | Saleté Sincère</title>
-  <meta name="description" content="Bilan mensuel de mon activité, consommation électrique de mes machines et émissions de CO₂e estimées.">
+  <meta name="description" content="Consommation électrique de mes machines, émissions de mes déplacements et repas, bilan carbone du matériel.">
   <link rel="canonical" href="https://saletesincere.fr/carbone">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,31 +20,13 @@
   <main id="contenu" class="carbon-shell">
     <header class="carbon-intro">
       <h1>Mon bilan<br>carbone</h1>
-      <p>Mes déplacements pros, les repas sur la route et l’électricité de mes machines.</p>
+      <p>L’électricité de mes machines, mes déplacements pros, mes repas dehors et mon matériel.</p>
     </header>
-
-    <section class="carbon-monthly" aria-labelledby="carbon-month-title">
-      <div class="carbon-month-header">
-        <h2 id="carbon-month-title">Dernier bilan mensuel</h2>
-        {{#if monthly.latest}}<time datetime="{{monthly.latest.month}}">{{monthly.latest.label}}</time>{{/if}}
-      </div>
-      {{#if monthly.pendingMonth}}<p>Le bilan de {{monthly.pendingMonth}} reste à renseigner.</p>{{/if}}
-      {{#if monthly.latest}}
-      {{> carbon-month-details monthly.latest}}
-      <p class="carbon-month-note">Bilan partiel établi à partir de mon agenda. Je compte les repas pris dehors pendant mes déplacements et rendez-vous pros avec un <a href="https://impactco2.fr/outils/alimentation/repasvegetarien">repas végétarien de référence</a>.</p>
-      {{/if}}
-      {{#each monthly.previous}}
-      <details class="carbon-month-archive">
-        <summary><time datetime="{{month}}">{{label}}</time> · {{total}} hors matériel</summary>
-        {{> carbon-month-details this}}
-      </details>
-      {{/each}}
-    </section>
 
     <section aria-labelledby="carbon-period">
       <div class="carbon-period">
         <div>
-          <h2 id="carbon-period">Par équipement</h2>
+          <h2 id="carbon-period">Consommation en fonctionnement</h2>
           <p>Du <time datetime="{{range.first.day}}">{{range.first.label}}</time> au <time datetime="{{range.last.day}}">{{range.last.label}}</time> · UTC</p>
         </div>
         <nav class="carbon-period-links" aria-label="Période des relevés">
@@ -71,6 +53,7 @@
         </article>
         {{/each}}
       </div>
+      <p class="carbon-reading-note">Une prise peut mesurer la consommation d’une machine affichée ici.</p>
     </section>
 
     <section class="carbon-history" id="releves" aria-labelledby="carbon-history-title">
@@ -122,11 +105,44 @@
     </section>
     {{/if}}
 
-    <section class="carbon-method" aria-labelledby="carbon-method-title">
-      <h2 id="carbon-method-title">Comment je compte</h2>
-      <p>Je multiplie l’énergie consommée par l’intensité carbone de l’électricité au moment du relevé. Pour Penthouse, le compteur mesure le processeur. L’estimation reprend le calcul de mon tableau Grafana avec l’intensité de la production électrique française publiée par <a href="https://www.rte-france.com/donnees-publications/eco2mix-donnees-temps-reel/emissions-co2-par-kwh-produit-france">RTE éCO₂mix</a>.</p>
-      <p>La couverture indique la part de la période où l’estimation était possible. Les chiffres concernent l’usage électrique. La fabrication des appareils et les émissions liées aux importations d’électricité restent hors de ce calcul pour Penthouse.</p>
-      <p>Les équipements sont affichés séparément, car un appareil peut aussi être compté dans une prise.</p>
+    <section class="carbon-monthly" aria-labelledby="carbon-month-title">
+      <div class="carbon-month-header">
+        <h2 id="carbon-month-title">Déplacements et repas</h2>
+        {{#if monthly.latest}}<time datetime="{{monthly.latest.month}}">{{monthly.latest.label}}</time>{{/if}}
+      </div>
+      {{#if monthly.pendingMonth}}<p>Le bilan de {{monthly.pendingMonth}} reste à renseigner.</p>{{/if}}
+      {{#if monthly.latest}}
+      {{> carbon-month-details monthly.latest}}
+      <p class="carbon-month-note">Bilan partiel établi à partir de mon agenda. Je compte les repas pris dehors pendant mes déplacements et rendez-vous pros avec un <a href="https://impactco2.fr/outils/alimentation/repasvegetarien">repas végétarien de référence</a>.</p>
+      {{/if}}
+      {{#each monthly.previous}}
+      <details class="carbon-month-archive">
+        <summary><time datetime="{{month}}">{{label}}</time> · {{total}} hors matériel</summary>
+        {{> carbon-month-details this}}
+      </details>
+      {{/each}}
+    </section>
+
+    <section class="carbon-monthly" aria-labelledby="carbon-material-title">
+      <div class="carbon-month-header">
+        <h2 id="carbon-material-title">Matériel</h2>
+        {{#with monthly.material}}<time datetime="{{month}}">{{label}}</time>{{/with}}
+      </div>
+      {{#with monthly.material}}
+      <div class="carbon-month-grid">
+        <div class="carbon-month-main">
+          <p class="carbon-month-amount">{{total}}</p>
+          {{#if partial}}<p>Estimation partielle</p>{{/if}}
+        </div>
+        <dl class="carbon-breakdown">
+          <div><dt>Amortissement</dt><dd>{{amortized}}</dd></div>
+          <div><dt>Achats ponctuels</dt><dd>{{oneOff}}</dd></div>
+        </dl>
+      </div>
+      <p class="carbon-month-note">L’empreinte du matériel amorti est répartie sur plusieurs mois. Les achats ponctuels sont imputés au mois d’achat.</p>
+      {{else}}
+      <p>Le bilan matériel mensuel reste à renseigner.</p>
+      {{/with}}
     </section>
   </main>
   {{> footer}}
