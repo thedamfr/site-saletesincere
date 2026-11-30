@@ -14,6 +14,13 @@
         "client": 8674,
         "pro-bono": 3021.43,
         "other": 850
+      },
+      "comparisons": {
+        "train": {
+          "kilometers": 2251,
+          "grams": 6595.43
+        },
+        "vegetarianMeals": 7
       }
     }
   ]

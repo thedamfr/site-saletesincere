@@ -48,6 +48,10 @@ Le registre privé conserve les missions et les facteurs d’émission. L’expo
 public ne contient que les totaux par mois, poste et activité. Les noms des
 clients et les détails des événements restent dans le registre et dans l’export
 privé. Les heures de visio planifiées apparaissent en heures.
+Les comparaisons s’appuient sur le nombre de repas végétariens et les
+kilomètres ferroviaires documentés. Elles gardent le total du bilan comme
+point de référence. Les facteurs ADEME comparent le même nombre de repas
+au poulet ou au bœuf et la même distance en voiture diesel individuelle.
 
 Le tableau Grafana Penthouse distingue les mesures CPU, l’attribution estimée
 par application et les volumes HTTP et NVMe. L’infrastructure partagée inclut le
@@ -128,6 +132,16 @@ qualification. Le registre contient `months` avec les champs `month` et
 identifiant décrit une dépense unique. Les catégories sont `client`,
 `pro-bono` et `other`, et les postes `travel`, `meal`, `lodging` et
 `event`. Le facteur s’exprime en grammes de CO₂e par unité de quantité.
+Pour les trajets en train, renseigner `mode: "train"` et la distance en
+voyageurs-kilomètres. L’export reconnaît aussi les anciennes références
+Impact CO₂ TGV, TER, Intercités et RER. Les fiches de repas au facteur de
+référence de 850 g par repas et à la quantité entière alimentent le compteur
+des repas végétariens. L’export `comparisons` contient seulement le nombre
+de repas et, pour le train, le cumul de la distance et des émissions.
+Lorsque ces données manquent, la page présente des repères par repas ou
+sur 100 km. Le parcours `npm run test:e2e:carbon` vérifie les scénarios et
+la confidentialité du registre. [Repas types](https://impactco2.fr/outils/alimentation)
+· [Facteurs de transport](https://impactco2.fr/outils/transport)
 
 `node scripts/export-carbon-months.mjs /chemin/prive/registre.json` émet
 les agrégats publics. Ajouter le résultat validé comme clé `monthly.json`

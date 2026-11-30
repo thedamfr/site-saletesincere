@@ -7,9 +7,14 @@ const categories = { client: 'Missions clients', 'pro-bono': 'Pro bono', other: 
 const parisMonth = new Intl.DateTimeFormat('fr-FR', { year: 'numeric', month: 'numeric', timeZone: 'Europe/Paris' })
 const monthFormat = new Intl.DateTimeFormat('fr-FR', { year: 'numeric', month: 'long', timeZone: 'UTC' })
 const numberFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
+const comparisonFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
+const mealGrams = { vegetarian: 850, chicken: 1460, beef: 4970 }
+const transportGramsPerKm = { car: 142.25341222954335, tgv: 2.93, ter: 27.69 }
+const railSources = new Set(['tgv', 'ter', 'intercites', 'rer'].map(mode => 'https://impactco2.fr/outils/transport/' + mode))
 const validMonth = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
 const nonNegative = value => Number.isFinite(value) && value >= 0
 const formatKg = grams => numberFormat.format(grams / 1000) + ' kg CO₂e'
+const formatComparisonKg = grams => comparisonFormat.format(grams / 1000) + ' kg CO₂e'
 const emptyAmounts = fields => Object.fromEntries(Object.keys(fields).map(field => [field, 0]))
 
 function monthLabel(month) {
@@ -32,7 +37,7 @@ export function projectMonthlyCarbon({ months, activities }) {
     }
     byMonth.set(month, {
       month, videoMinutes, totalGrams: 0,
-      kinds: emptyAmounts(kinds), categories: emptyAmounts(categories)
+      kinds: emptyAmounts(kinds), categories: emptyAmounts(categories), comparisons: {}
     })
   }
 
@@ -49,6 +54,15 @@ export function projectMonthlyCarbon({ months, activities }) {
     row.totalGrams += grams
     row.kinds[entry.kind] += grams
     row.categories[entry.category] += grams
+    if (entry.kind === 'meal' && entry.factorGrams === mealGrams.vegetarian && Number.isSafeInteger(entry.quantity)) {
+      row.comparisons.vegetarianMeals = (row.comparisons.vegetarianMeals ?? 0) + entry.quantity
+    }
+    if (entry.kind === 'travel' && entry.quantity > 0 &&
+        (entry.mode === 'train' || (entry.mode === undefined && railSources.has(entry.factorSource)))) {
+      const train = row.comparisons.train ??= { kilometers: 0, grams: 0 }
+      train.kilometers += entry.quantity
+      train.grams += grams
+    }
   }
   return { months: [...byMonth.values()].sort((a, b) => b.month.localeCompare(a.month)) }
 }
@@ -97,6 +111,39 @@ async function readMonthlySnapshot(directory) {
   }
 }
 
+function mealComparison(report) {
+  const count = report.comparisons?.vegetarianMeals
+  const hasCount = Number.isSafeInteger(count) && count > 0 && count * mealGrams.vegetarian <= report.kinds?.meal
+  const forMeals = meals => ({
+    vegetarian: formatComparisonKg(meals * mealGrams.vegetarian),
+    chicken: formatComparisonKg(meals * mealGrams.chicken),
+    beef: formatComparisonKg(meals * mealGrams.beef),
+    chickenGap: formatComparisonKg(meals * (mealGrams.chicken - mealGrams.vegetarian)),
+    beefGap: formatComparisonKg(meals * (mealGrams.beef - mealGrams.vegetarian))
+  })
+  return { perMeal: forMeals(1), month: hasCount ? { count, ...forMeals(count) } : null }
+}
+
+function trainComparison(report) {
+  const train = report.comparisons?.train
+  const hasTrain = nonNegative(train?.kilometers) && train.kilometers > 0 && nonNegative(train.grams) &&
+    nonNegative(report.kinds?.travel) && train.grams <= report.kinds.travel
+  const reference = {
+    tgv: formatComparisonKg(100 * transportGramsPerKm.tgv),
+    ter: formatComparisonKg(100 * transportGramsPerKm.ter),
+    car: formatComparisonKg(100 * transportGramsPerKm.car)
+  }
+  if (!hasTrain) return { reference, month: null }
+  const carGrams = train.kilometers * transportGramsPerKm.car
+  if (!Number.isFinite(carGrams)) return { reference, month: null }
+  return { reference, month: {
+    kilometers: comparisonFormat.format(train.kilometers),
+    train: formatComparisonKg(train.grams),
+    car: formatComparisonKg(carGrams),
+    gap: formatComparisonKg(carGrams - train.grams)
+  } }
+}
+
 function reportForView(report) {
   const details = (values, labels) => Object.entries(labels)
     .filter(([key]) => nonNegative(values?.[key]) && values[key] > 0)
@@ -108,6 +155,8 @@ function reportForView(report) {
     total: formatKg(report.totalGrams),
     kinds: details(report.kinds, kinds),
     categories: details(report.categories, categories),
+    mealComparison: mealComparison(report),
+    trainComparison: trainComparison(report),
     video: Number.isSafeInteger(videoMinutes) && videoMinutes >= 0
       ? Math.floor(videoMinutes / 60) + ' h ' + String(videoMinutes % 60).padStart(2, '0')
       : null
