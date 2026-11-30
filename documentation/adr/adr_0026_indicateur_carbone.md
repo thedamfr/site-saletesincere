@@ -151,16 +151,24 @@ en voiture diesel moyenne avec une personne à bord. [Repas types](https://impac
 Dans l’export, `totalGrams` est la somme des activités documentées et
 `videoMinutes` est la durée planifiée pour une personne, webinaires compris.
 La vue mensuelle et les archives ajoutent une seule fois
-`videoMinutes / 60 × 6,8` grammes au total des activités. Le scénario ADEME
-retient la vidéo basse définition, le Wi-Fi en France et un participant sur
-portable, avec 6,49 g/h pour la transmission et 0,31 g/h pour les centres
-de données. L’électricité du terminal relève des relevés de fonctionnement
-et sa fabrication du matériel. L’agenda renseigne la durée prévue.
+`videoMinutes / 60 × videoGramsPerHour` grammes au total des activités. Le modèle
+ADEME 2.1.1 donne environ 28,35 g CO₂e pour une heure de visio HD, un
+participant et le réseau fixe français. La transmission (27,80804 g/h)
+comprend une box moyenne. Les centres de données représentent 0,53980 g/h.
+Le calcul conserve les valeurs du modèle jusqu’à l’affichage. La HD sert
+d’hypothèse pour les appels et webinaires planifiés dans l’agenda.
+
+Le modèle retient 3 Go/h en HD. Les 10 Gbit/s indiquent la capacité de
+la liaison Ethernet du bureau. Le switch supplémentaire relève de la future
+mesure à la prise, sans forfait électrique par heure de visio. Si la box
+rejoint le même relevé, utiliser le facteur réseau hors box avant d’additionner
+les périmètres. Le terminal relève des relevés de fonctionnement et du matériel.
 Une durée manquante apparaît hors total, une durée nulle donne zéro.
 La visio reste sans attribution client. Le parcours `npm run test:e2e:carbon`
 vérifie les mois, les comparaisons et la confidentialité du registre.
 [Simulateur de visioconférence ADEME](https://impactco2.fr/outils/usagenumerique/visioconference)
-· [Modèle de calcul ADEME](https://github.com/incubateur-ademe/publicodes-acv-numerique/blob/main/src/visio.publicodes)
+· [Modèle visio](https://github.com/incubateur-ademe/publicodes-acv-numerique/blob/a634dd52fa0eb10cbe946e09263066c6a7d3c97b/src/visio.publicodes)
+· [Facteurs réseau ADEME](https://github.com/incubateur-ademe/publicodes-acv-numerique/blob/a634dd52fa0eb10cbe946e09263066c6a7d3c97b/src/transmission.publicodes)
 
 Le bloc facultatif `material` dans une entrée de `months` contient
 `amortizedGrams`, `oneOffGrams` et `partial`. Reporter les deux totaux en grammes

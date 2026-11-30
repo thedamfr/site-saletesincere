@@ -10,8 +10,8 @@ const wholeNumber = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const numberFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
 const mealGrams = { vegetarian: 850, chicken: 1460 }
 const dieselCarGramsPerKm = 142.25341222954335
-// Impact CO₂: French Wi-Fi, standard definition, one participant. Network and data centres only.
-const videoGramsPerHour = 6.49 + 0.31
+// Impact CO₂ 2.1.1, HD on French fixed access: 3 GB/h through the network, plus the data centres' hourly share.
+const videoGramsPerHour = 3 * 9.26934695867389 + 0.5397964347088727
 const railSources = new Set(['tgv', 'ter', 'intercites', 'rer'].map(mode => 'https://impactco2.fr/outils/transport/' + mode))
 const validMonth = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
 const nonNegative = value => Number.isFinite(value) && value >= 0
@@ -156,6 +156,7 @@ function reportForView(report) {
   const videoGrams = Number.isSafeInteger(minutes) && minutes >= 0 ? minutes / 60 * videoGramsPerHour : null
   const video = videoGrams === null ? null : {
     duration: Math.floor(minutes / 60) + ' h ' + String(minutes % 60).padStart(2, '0'),
+    hourlyRate: formatIndicative(videoGramsPerHour),
     value: videoGrams < 1000 ? formatIndicative(videoGrams) : formatKg(videoGrams)
   }
   if (activities.length && videoGrams > 0) activities.push({ label: 'Visio non attribuée', value: video.value })
