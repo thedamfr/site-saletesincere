@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mon bilan carbone | Saleté Sincère</title>
-  <meta name="description" content="Consommation électrique de mes machines, émissions de mes déplacements et repas, bilan carbone du matériel.">
+  <meta name="description" content="Consommation électrique de mes machines, émissions de mes déplacements, repas et visios, bilan carbone du matériel.">
   <link rel="canonical" href="https://saletesincere.fr/carbone">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/carbone.css?v=2">
+  <link rel="stylesheet" href="/carbone.css?v=3">
   <link rel="stylesheet" href="/site-header.css?v=1">
   <link rel="stylesheet" href="/site-footer.css?v=1">
 </head>
@@ -20,7 +20,7 @@
   <main id="contenu" class="carbon-shell">
     <header class="carbon-intro">
       <h1>Mon bilan<br>carbone</h1>
-      <p>L’électricité de mes machines, mes déplacements pros, mes repas dehors et mon matériel.</p>
+      <p>L’électricité de mes machines, mes déplacements pros, mes repas dehors, mes visios et mon matériel.</p>
     </header>
 
     <section aria-labelledby="carbon-period">
@@ -107,13 +107,13 @@
 
     <section class="carbon-monthly" aria-labelledby="carbon-month-title">
       <div class="carbon-month-header">
-        <h2 id="carbon-month-title">Déplacements et repas</h2>
+        <h2 id="carbon-month-title">Déplacements, repas et visio</h2>
         {{#if monthly.latest}}<time datetime="{{monthly.latest.month}}">{{monthly.latest.label}}</time>{{/if}}
       </div>
       {{#if monthly.pendingMonth}}<p>Le bilan de {{monthly.pendingMonth}} reste à renseigner.</p>{{/if}}
       {{#if monthly.latest}}
       {{> carbon-month-details monthly.latest}}
-      <p class="carbon-month-note">Bilan partiel établi à partir de mon agenda. Je compte les repas pris dehors pendant mes déplacements et rendez-vous pros avec un <a href="https://impactco2.fr/outils/alimentation/repasvegetarien">repas végétarien de référence</a>.</p>
+      <p class="carbon-month-note">Bilan partiel établi à partir de mon agenda. Les repères pour les <a href="https://impactco2.fr/outils/transport">trajets</a> et les <a href="https://impactco2.fr/outils/alimentation">repas</a> viennent de l’ADEME.</p>
       {{/if}}
       {{#each monthly.previous}}
       <details class="carbon-month-archive">

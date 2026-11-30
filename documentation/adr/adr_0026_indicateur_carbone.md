@@ -13,7 +13,7 @@ estimées sur 7 ou 30 jours pour Penthouse, le Frigo, le M3 Pro et les prises
 Meross. Le site lit des agrégats quotidiens déposés dans un répertoire privé.
 Penthouse reprend les séries utilisées dans Grafana. Les autres équipements
 apparaissent comme indisponibles tant que leur collecte reste à raccorder.
-Les déplacements, les repas et les agrégats mensuels du matériel suivent les
+Les déplacements, les repas, la visio et les agrégats mensuels du matériel suivent les
 relevés par équipement. Le matériel distingue amortissement et achats ponctuels.
 
 ## Synthèse (3 minutes)
@@ -49,11 +49,11 @@ affiche le dernier mois disponible si le mois attendu est encore à renseigner.
 Le registre privé conserve les missions et les facteurs d’émission. L’export
 public ne contient que les totaux par mois, poste et activité. Les noms des
 clients et les détails des événements restent dans le registre et dans l’export
-privé. Les heures de visio planifiées apparaissent en heures.
-Les comparaisons s’appuient sur le nombre de repas végétariens et les
-kilomètres ferroviaires documentés. Elles gardent le total du bilan comme
-point de référence. Les facteurs ADEME comparent le même nombre de repas
-au poulet ou au bœuf et la même distance en voiture diesel individuelle.
+privé. Le bilan ajoute aux missions la part estimée du réseau et des centres
+de données pour les visios et webinaires planifiés. Un repère sous chaque
+poste compare le train à la voiture individuelle et les repas végétariens
+au même nombre de repas au poulet. Seules les émissions des activités
+documentées entrent dans le total.
 Le matériel affiche le dernier mois clos documenté dans son propre registre.
 Il publie une estimation totale, ventilée entre amortissement et achats
 ponctuels. Les modèles, les prix et les justificatifs restent dans le Drive privé.
@@ -143,10 +143,24 @@ Impact CO₂ TGV, TER, Intercités et RER. Les fiches de repas au facteur de
 référence de 850 g par repas et à la quantité entière alimentent le compteur
 des repas végétariens. L’export `comparisons` contient seulement le nombre
 de repas et, pour le train, le cumul de la distance et des émissions.
-Lorsque ces données manquent, la page présente des repères par repas ou
-sur 100 km. Le parcours `npm run test:e2e:carbon` vérifie les scénarios et
-la confidentialité du registre. [Repas types](https://impactco2.fr/outils/alimentation)
+La page affiche un écart arrondi quand le nombre de repas ou les kilomètres
+ferroviaires sont documentés. Le repère transport conserve la même distance
+en voiture diesel moyenne avec une personne à bord. [Repas types](https://impactco2.fr/outils/alimentation)
 · [Facteurs de transport](https://impactco2.fr/outils/transport)
+
+Dans l’export, `totalGrams` est la somme des activités documentées et
+`videoMinutes` est la durée planifiée pour une personne, webinaires compris.
+La vue mensuelle et les archives ajoutent une seule fois
+`videoMinutes / 60 × 6,8` grammes au total des activités. Le scénario ADEME
+retient la vidéo basse définition, le Wi-Fi en France et un participant sur
+portable, avec 6,49 g/h pour la transmission et 0,31 g/h pour les centres
+de données. L’électricité du terminal relève des relevés de fonctionnement
+et sa fabrication du matériel. L’agenda renseigne la durée prévue.
+Une durée manquante apparaît hors total, une durée nulle donne zéro.
+La visio reste sans attribution client. Le parcours `npm run test:e2e:carbon`
+vérifie les mois, les comparaisons et la confidentialité du registre.
+[Simulateur de visioconférence ADEME](https://impactco2.fr/outils/usagenumerique/visioconference)
+· [Modèle de calcul ADEME](https://github.com/incubateur-ademe/publicodes-acv-numerique/blob/main/src/visio.publicodes)
 
 Le bloc facultatif `material` dans une entrée de `months` contient
 `amortizedGrams`, `oneOffGrams` et `partial`. Reporter les deux totaux en grammes

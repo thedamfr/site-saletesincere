@@ -6,15 +6,19 @@ const kinds = { travel: 'Déplacements', meal: 'Repas dehors', lodging: 'Nuitée
 const categories = { client: 'Missions clients', 'pro-bono': 'Pro bono', other: 'Autres activités pro' }
 const parisMonth = new Intl.DateTimeFormat('fr-FR', { year: 'numeric', month: 'numeric', timeZone: 'Europe/Paris' })
 const monthFormat = new Intl.DateTimeFormat('fr-FR', { year: 'numeric', month: 'long', timeZone: 'UTC' })
-const numberFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
-const comparisonFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
-const mealGrams = { vegetarian: 850, chicken: 1460, beef: 4970 }
-const transportGramsPerKm = { car: 142.25341222954335, tgv: 2.93, ter: 27.69 }
+const wholeNumber = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
+const numberFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
+const mealGrams = { vegetarian: 850, chicken: 1460 }
+const dieselCarGramsPerKm = 142.25341222954335
+// Impact CO₂: French Wi-Fi, standard definition, one participant. Network and data centres only.
+const videoGramsPerHour = 6.49 + 0.31
 const railSources = new Set(['tgv', 'ter', 'intercites', 'rer'].map(mode => 'https://impactco2.fr/outils/transport/' + mode))
 const validMonth = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
 const nonNegative = value => Number.isFinite(value) && value >= 0
 const formatKg = grams => numberFormat.format(grams / 1000) + ' kg CO₂e'
-const formatComparisonKg = grams => comparisonFormat.format(grams / 1000) + ' kg CO₂e'
+const formatIndicative = grams => grams < 1000
+  ? wholeNumber.format(grams) + ' g CO₂e'
+  : wholeNumber.format(grams / 1000) + ' kg CO₂e'
 const emptyAmounts = fields => Object.fromEntries(Object.keys(fields).map(field => [field, 0]))
 
 function monthLabel(month) {
@@ -121,55 +125,48 @@ async function readMonthlySnapshot(directory) {
   }
 }
 
-function mealComparison(report) {
-  const count = report.comparisons?.vegetarianMeals
-  const hasCount = Number.isSafeInteger(count) && count > 0 && count * mealGrams.vegetarian <= report.kinds?.meal
-  const forMeals = meals => ({
-    vegetarian: formatComparisonKg(meals * mealGrams.vegetarian),
-    chicken: formatComparisonKg(meals * mealGrams.chicken),
-    beef: formatComparisonKg(meals * mealGrams.beef),
-    chickenGap: formatComparisonKg(meals * (mealGrams.chicken - mealGrams.vegetarian)),
-    beefGap: formatComparisonKg(meals * (mealGrams.beef - mealGrams.vegetarian))
-  })
-  return { perMeal: forMeals(1), month: hasCount ? { count, ...forMeals(count) } : null }
-}
-
-function trainComparison(report) {
-  const train = report.comparisons?.train
-  const hasTrain = nonNegative(train?.kilometers) && train.kilometers > 0 && nonNegative(train.grams) &&
-    nonNegative(report.kinds?.travel) && train.grams <= report.kinds.travel
-  const reference = {
-    tgv: formatComparisonKg(100 * transportGramsPerKm.tgv),
-    ter: formatComparisonKg(100 * transportGramsPerKm.ter),
-    car: formatComparisonKg(100 * transportGramsPerKm.car)
+function addComparisonNotes(rows, report) {
+  const meals = report.comparisons?.vegetarianMeals
+  const meal = rows.find(row => row.key === 'meal')
+  if (meal && Number.isSafeInteger(meals) && meals > 0 && meals * mealGrams.vegetarian <= report.kinds.meal) {
+    const gap = meals * (mealGrams.chicken - mealGrams.vegetarian)
+    const label = meals === 1 ? 'repas végétarien' : 'repas végétariens'
+    meal.comparison = `Pour ${numberFormat.format(meals)} ${label}, environ ${formatIndicative(gap)} de moins qu’avec du poulet.`
   }
-  if (!hasTrain) return { reference, month: null }
-  const carGrams = train.kilometers * transportGramsPerKm.car
-  if (!Number.isFinite(carGrams)) return { reference, month: null }
-  return { reference, month: {
-    kilometers: comparisonFormat.format(train.kilometers),
-    train: formatComparisonKg(train.grams),
-    car: formatComparisonKg(carGrams),
-    gap: formatComparisonKg(carGrams - train.grams)
-  } }
+
+  const rail = report.comparisons?.train
+  const travel = rows.find(row => row.key === 'travel')
+  if (!travel || !nonNegative(rail?.kilometers) || rail.kilometers === 0 ||
+      !nonNegative(rail.grams) || rail.grams > report.kinds.travel) return
+  const gap = rail.kilometers * dieselCarGramsPerKm - rail.grams
+  if (!Number.isFinite(gap)) return
+  const distance = numberFormat.format(rail.kilometers)
+  const difference = gap >= 0 ? 'de moins' : 'de plus'
+  travel.comparison = `Pour ${distance} km en train, environ ${formatIndicative(Math.abs(gap))} ${difference} qu’en voiture diesel en solo à distance égale.`
 }
 
 function reportForView(report) {
   const details = (values, labels) => Object.entries(labels)
     .filter(([key]) => nonNegative(values?.[key]) && values[key] > 0)
-    .map(([key, label]) => ({ label, value: formatKg(values[key]) }))
-  const videoMinutes = report.videoMinutes
+    .map(([key, label]) => ({ key, label, value: formatKg(values[key]) }))
+  const rows = details(report.kinds, kinds)
+  addComparisonNotes(rows, report)
+  const activities = details(report.categories, categories)
+  const minutes = report.videoMinutes
+  const videoGrams = Number.isSafeInteger(minutes) && minutes >= 0 ? minutes / 60 * videoGramsPerHour : null
+  const video = videoGrams === null ? null : {
+    duration: Math.floor(minutes / 60) + ' h ' + String(minutes % 60).padStart(2, '0'),
+    value: videoGrams < 1000 ? formatIndicative(videoGrams) : formatKg(videoGrams)
+  }
+  if (activities.length && videoGrams > 0) activities.push({ label: 'Visio non attribuée', value: video.value })
+
   return {
     month: report.month,
     label: monthLabel(report.month),
-    total: formatKg(report.totalGrams),
-    kinds: details(report.kinds, kinds),
-    categories: details(report.categories, categories),
-    mealComparison: mealComparison(report),
-    trainComparison: trainComparison(report),
-    video: Number.isSafeInteger(videoMinutes) && videoMinutes >= 0
-      ? Math.floor(videoMinutes / 60) + ' h ' + String(videoMinutes % 60).padStart(2, '0')
-      : null
+    total: formatKg(report.totalGrams + (videoGrams ?? 0)),
+    kinds: rows,
+    categories: activities,
+    video
   }
 }
 
@@ -184,9 +181,9 @@ export async function buildMonthlyCarbon(directory, now) {
     if (amounts && (!material || report.month >= material.month)) {
       material = {
         month: report.month, label: monthLabel(report.month), partial: amounts.partial,
-        amortized: formatComparisonKg(amounts.amortizedGrams),
-        oneOff: formatComparisonKg(amounts.oneOffGrams),
-        total: formatComparisonKg(amounts.amortizedGrams + amounts.oneOffGrams)
+        amortized: formatKg(amounts.amortizedGrams),
+        oneOff: formatKg(amounts.oneOffGrams),
+        total: formatKg(amounts.amortizedGrams + amounts.oneOffGrams)
       }
     }
   }
