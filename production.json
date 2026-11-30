@@ -1,10 +1,10 @@
 {
   "environment": "production",
-  "assessedCommit": "0bf551a22598c216d0d01fd3310258a8f8bb80a3",
-  "imageCommit": "1c9898e1af682aa4b0c3ff14c01b699a2b53caf8",
-  "digest": "sha256:8b0ca2e5636002fc077361ef89d06bdbe7dcf50fc759173fedb222a3677e8e0e",
-  "fingerprint": "f2c50a2b34b7fd9512ac7379a2fa050992f8f36eecb3c98dcc7e8a7d8700af6d",
+  "assessedCommit": "6bc438237312d40c9c22b39b04b75bbaf96df7a8",
+  "imageCommit": "21b72d5cefb028689152761440fefbe38398bb83",
+  "digest": "sha256:921953c6fb2d2d6d37f3b8120b90fd0939df7e61d50a22c018715937eb62b605",
+  "fingerprint": "b25f426c3ebc7be1ed523cd0fc6538bfe91b795597c3cfb088b86448cb63a85d",
   "schema": "a50cadded4c0ce6dd0b01ca1e1d21d8434c361482b60391facfbb6732fe03d5d",
-  "runId": 46465984248,
+  "runId": 46470106840,
   "cssHash": "e82880358c992aa6cff80e78583e25a06b3d9c3c628bc8c33fc6ebe7f81b1e69"
 }
