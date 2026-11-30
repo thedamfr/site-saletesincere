@@ -43,15 +43,15 @@ test('the latest closed month follows Paris time and preserves the October fallb
   await writeFile(join(directory, 'monthly.json'), JSON.stringify(report))
   const november = await buildMonthlyCarbon(directory, new Date('2026-11-30T22:59:00Z'))
   assert.equal(november.latest.month, '2026-10')
-  assert.equal(november.latest.total, '12,5 kg CO₂e')
-  assert.deepEqual(november.latest.mealComparison.month, {
-    count: 7, vegetarian: '5,95 kg CO₂e', chicken: '10,22 kg CO₂e', beef: '34,79 kg CO₂e',
-    chickenGap: '4,27 kg CO₂e', beefGap: '28,84 kg CO₂e'
-  })
+  assert.equal(november.latest.total, '12,64 kg CO₂e')
+  assert.deepEqual(november.latest.video, { duration: '13 h 55', value: '95 g CO₂e' })
+  assert.equal(november.latest.categories.at(-1).label, 'Visio non attribuée')
+  assert.equal(november.latest.kinds[1].comparison, 'Pour 7 repas végétariens, environ 4 kg CO₂e de moins qu’avec du poulet.')
   const december = await buildMonthlyCarbon(directory, new Date('2026-11-30T23:00:00Z'))
   assert.equal(december.latest.month, '2026-11')
-  assert.equal(december.latest.trainComparison.month, null)
-  assert.equal(december.latest.mealComparison.month, null)
+  assert.equal(december.latest.total, '1 kg CO₂e')
+  assert.deepEqual(december.latest.video, { duration: '0 h 00', value: '0 g CO₂e' })
+  assert.equal(december.latest.kinds[0].comparison, undefined)
   assert.deepEqual(december.previous.map(month => month.month), ['2026-10'])
   await writeFile(join(directory, 'monthly.json'), '{invalid-json')
   const fallback = await buildMonthlyCarbon(directory, new Date('2026-12-02T00:00:00Z'))
@@ -70,10 +70,10 @@ test('the rail comparison uses the same distance as the documented train subset'
     months: [{ month: '2026-11' }], activities
   })))
   const { latest } = await buildMonthlyCarbon(directory, new Date('2026-12-01T12:00:00Z'))
-  assert.deepEqual(latest.trainComparison.month, {
-    kilometers: '100', train: '2,77 kg CO₂e', car: '14,23 kg CO₂e', gap: '11,46 kg CO₂e'
-  })
-  assert.deepEqual(latest.kinds, [{ label: 'Déplacements', value: '2,8 kg CO₂e' }])
+  assert.equal(latest.video, null)
+  assert.equal(latest.total, '2,82 kg CO₂e')
+  assert.equal(latest.kinds[0].value, '2,82 kg CO₂e')
+  assert.equal(latest.kinds[0].comparison, 'Pour 100 km en train, environ 11 kg CO₂e de moins qu’en voiture diesel en solo à distance égale.')
 })
 
 test('the material total follows its latest documented month independently of professional activity', async (t) => {

@@ -166,7 +166,6 @@
   margin-bottom: .4rem;
   font: 500 clamp(2.35rem, 6.2vw, 4.4rem)/1.04 Oswald, "Arial Narrow", sans-serif;
 }
-.carbon-month-main .carbon-month-video { margin-block-start: .65rem; color: var(--muted); }
 .carbon-breakdown { margin: 0; }
 .carbon-breakdown > div {
   display: flex;
@@ -178,6 +177,12 @@
 }
 .carbon-breakdown dd, .carbon-application-list dd { margin: 0; }
 .carbon-breakdown dd { font-weight: 600; }
+.carbon-breakdown .carbon-row-note {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 400;
+}
 .carbon-month-activity { margin-top: .75rem; }
 .carbon-month-activity summary, .carbon-month-archive summary { cursor: pointer; font-weight: 600; }
 .carbon-month-activity summary:focus-visible, .carbon-month-archive summary:focus-visible {
@@ -187,19 +192,6 @@
 .carbon-shell .carbon-month-note { margin-top: .7rem; color: var(--muted); }
 .carbon-month-archive { margin-top: 1.2rem; }
 .carbon-month-archive .carbon-month-grid { margin-top: .75rem; }
-
-.carbon-comparisons { margin-block: 1.4rem; }
-.carbon-comparison-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.4rem 2.2rem;
-  margin-top: .9rem;
-}
-.carbon-comparison-grid h4 { margin: 0; font-size: 1rem; }
-.carbon-comparison-grid p { margin-top: .45rem; }
-.carbon-comparison-grid .carbon-breakdown { margin-top: .4rem; }
-.carbon-comparison-source, .carbon-shell .carbon-comparison-note { color: var(--muted); font-size: .875rem; }
-.carbon-shell .carbon-comparison-note { margin-top: .7rem; }
 
 .carbon-application-list { margin-block: 1rem 0; }
 .carbon-hosted-period, .carbon-app-share, .carbon-app-estimate small { color: var(--muted); }
@@ -217,6 +209,6 @@
 .carbon-hosted-method p { margin-block-start: .6rem; max-width: 72ch; }
 
 @media (max-width: 560px) {
-  .carbon-month-grid, .carbon-comparison-grid, .carbon-application-list > div { grid-template-columns: 1fr; }
+  .carbon-month-grid, .carbon-application-list > div { grid-template-columns: 1fr; }
   .carbon-app-estimate { text-align: start; }
 }

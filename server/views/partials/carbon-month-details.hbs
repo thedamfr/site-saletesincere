@@ -2,13 +2,19 @@
   <div class="carbon-month-main">
     <p class="carbon-month-amount">{{total}}</p>
     <p>Émissions professionnelles documentées hors matériel</p>
-    {{#if video}}<p class="carbon-month-video">{{video}} de visio et webinaires planifiés</p>{{/if}}
   </div>
   <div class="carbon-month-detail">
     <dl class="carbon-breakdown">
       {{#each kinds}}
-      <div><dt>{{label}}</dt><dd>{{value}}</dd></div>
+      <div>
+        <dt>{{label}}</dt><dd>{{value}}</dd>
+        {{#if comparison}}<dd class="carbon-row-note">{{comparison}}</dd>{{/if}}
+      </div>
       {{/each}}
+      <div>
+        <dt>Visio et webinaires</dt><dd>{{#if video}}{{video.value}}{{else}}Hors total{{/if}}</dd>
+        <dd class="carbon-row-note">{{#if video}}{{video.duration}} planifiées dans mon agenda. Le total inclut ma part du réseau et des centres de données, estimée à <a href="https://impactco2.fr/outils/usagenumerique/visioconference">6,8 g CO₂e/h en Wi-Fi et vidéo basse définition</a>.{{else}}Durée non renseignée dans mon agenda.{{/if}}</dd>
+      </div>
     </dl>
     {{#if categories}}
     <details class="carbon-month-activity">
@@ -22,37 +28,3 @@
     {{/if}}
   </div>
 </div>
-<section class="carbon-comparisons" aria-label="Comparaisons pour {{label}}">
-  <h3>Que changent le train et les repas végétariens ?</h3>
-  <div class="carbon-comparison-grid">
-    <div>
-      <h4>Train ou voiture</h4>
-      {{#with trainComparison.month}}
-      <p>J’ai compté <strong>{{kilometers}} km en train</strong>. La comparaison utilise la même distance en voiture diesel moyenne, avec une personne à bord. La distance par la route peut différer.</p>
-      <dl class="carbon-breakdown">
-        <div><dt>En train</dt><dd>{{train}}</dd></div>
-        <div><dt>En voiture, à distance identique</dt><dd>{{car}}</dd></div>
-        <div><dt>Écart estimé</dt><dd>{{gap}}</dd></div>
-      </dl>
-      {{else}}
-      <p>Pour 100 km avec une personne à bord{{#with trainComparison.reference}}, je compare {{tgv}} en TGV et {{ter}} en TER à {{car}} en voiture diesel moyenne{{/with}}.</p>
-      {{/with}}
-      <p class="carbon-comparison-source"><a href="https://impactco2.fr/outils/transport">Facteurs de transport de l’ADEME</a></p>
-    </div>
-    <div>
-      <h4>Repas végétariens</h4>
-      <p>Un repas végétarien type représente {{mealComparison.perMeal.vegetarian}}, soit {{mealComparison.perMeal.chickenGap}} de moins qu’un repas au poulet et {{mealComparison.perMeal.beefGap}} de moins qu’un repas au bœuf.</p>
-      {{#with mealComparison.month}}
-      <p>Pour les <strong>{{count}} repas</strong> comptés ce mois, j’estime l’empreinte des repas végétariens à <strong>{{vegetarian}}</strong>.</p>
-      <dl class="carbon-breakdown">
-        <div><dt>Avec du poulet</dt><dd>{{chicken}}</dd></div>
-        <div><dt>Écart estimé avec le poulet</dt><dd>{{chickenGap}}</dd></div>
-        <div><dt>Avec du bœuf</dt><dd>{{beef}}</dd></div>
-        <div><dt>Écart estimé avec le bœuf</dt><dd>{{beefGap}}</dd></div>
-      </dl>
-      {{/with}}
-      <p class="carbon-comparison-source"><a href="https://impactco2.fr/outils/alimentation">Repas types de l’ADEME</a></p>
-    </div>
-  </div>
-  <p class="carbon-comparison-note">Les écarts correspondent à des scénarios de comparaison. Le total mensuel additionne les émissions de mes activités documentées.</p>
-</section>
