@@ -28,16 +28,26 @@ function lastClosedMonth(now) {
   return new Date(Date.UTC(year, month - 2, 1)).toISOString().slice(0, 7)
 }
 
+function materialAmounts(value) {
+  const { amortizedGrams, oneOffGrams, partial } = value ?? {}
+  if (!nonNegative(amortizedGrams) || !nonNegative(oneOffGrams) ||
+      !Number.isFinite(amortizedGrams + oneOffGrams) || typeof partial !== 'boolean') return null
+  return { amortizedGrams, oneOffGrams, partial }
+}
+
 export function projectMonthlyCarbon({ months, activities }) {
   const byMonth = new Map()
-  for (const { month, videoMinutes = null } of months) {
+  for (const { month, videoMinutes = null, material } of months) {
     if (!validMonth(month) || byMonth.has(month) ||
         (videoMinutes !== null && (!Number.isSafeInteger(videoMinutes) || videoMinutes < 0))) {
       throw new Error('Invalid month or video duration')
     }
+    const amounts = materialAmounts(material)
+    if (material !== undefined && !amounts) throw new Error('Invalid material totals')
     byMonth.set(month, {
       month, videoMinutes, totalGrams: 0,
-      kinds: emptyAmounts(kinds), categories: emptyAmounts(categories), comparisons: {}
+      kinds: emptyAmounts(kinds), categories: emptyAmounts(categories), comparisons: {},
+      ...(amounts && { material: amounts })
     })
   }
 
@@ -166,11 +176,20 @@ function reportForView(report) {
 export async function buildMonthlyCarbon(directory, now) {
   const lastMonth = lastClosedMonth(now)
   const reports = new Map()
+  let material = null
   for (const report of [...initialReports.months, ...await readMonthlySnapshot(directory)]) {
-    if (report && validMonth(report.month) && report.month <= lastMonth && nonNegative(report.totalGrams)) {
-      reports.set(report.month, reportForView(report))
+    if (!validMonth(report?.month) || report.month > lastMonth) continue
+    if (nonNegative(report.totalGrams)) reports.set(report.month, reportForView(report))
+    const amounts = materialAmounts(report.material)
+    if (amounts && (!material || report.month >= material.month)) {
+      material = {
+        month: report.month, label: monthLabel(report.month), partial: amounts.partial,
+        amortized: formatComparisonKg(amounts.amortizedGrams),
+        oneOff: formatComparisonKg(amounts.oneOffGrams),
+        total: formatComparisonKg(amounts.amortizedGrams + amounts.oneOffGrams)
+      }
     }
   }
   const [latest = null, ...previous] = [...reports.values()].sort((a, b) => b.month.localeCompare(a.month))
-  return { latest, previous, pendingMonth: latest?.month === lastMonth ? null : monthLabel(lastMonth) }
+  return { latest, previous, material, pendingMonth: latest?.month === lastMonth ? null : monthLabel(lastMonth) }
 }

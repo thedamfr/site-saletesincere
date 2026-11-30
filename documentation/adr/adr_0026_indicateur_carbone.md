@@ -13,6 +13,8 @@ estimées sur 7 ou 30 jours pour Penthouse, le Frigo, le M3 Pro et les prises
 Meross. Le site lit des agrégats quotidiens déposés dans un répertoire privé.
 Penthouse reprend les séries utilisées dans Grafana. Les autres équipements
 apparaissent comme indisponibles tant que leur collecte reste à raccorder.
+Les déplacements, les repas et les agrégats mensuels du matériel suivent les
+relevés par équipement. Le matériel distingue amortissement et achats ponctuels.
 
 ## Synthèse (3 minutes)
 
@@ -52,6 +54,9 @@ Les comparaisons s’appuient sur le nombre de repas végétariens et les
 kilomètres ferroviaires documentés. Elles gardent le total du bilan comme
 point de référence. Les facteurs ADEME comparent le même nombre de repas
 au poulet ou au bœuf et la même distance en voiture diesel individuelle.
+Le matériel affiche le dernier mois clos documenté dans son propre registre.
+Il publie une estimation totale, ventilée entre amortissement et achats
+ponctuels. Les modèles, les prix et les justificatifs restent dans le Drive privé.
 
 Le tableau Grafana Penthouse distingue les mesures CPU, l’attribution estimée
 par application et les volumes HTTP et NVMe. L’infrastructure partagée inclut le
@@ -142,6 +147,13 @@ Lorsque ces données manquent, la page présente des repères par repas ou
 sur 100 km. Le parcours `npm run test:e2e:carbon` vérifie les scénarios et
 la confidentialité du registre. [Repas types](https://impactco2.fr/outils/alimentation)
 · [Facteurs de transport](https://impactco2.fr/outils/transport)
+
+Le bloc facultatif `material` dans une entrée de `months` contient
+`amortizedGrams`, `oneOffGrams` et `partial`. Reporter les deux totaux en grammes
+à partir du registre privé et indiquer si la couverture est partielle. Un
+`monthly.json` peut contenir une entrée avec seulement `month` et `material`
+pour actualiser ce poste indépendamment du bilan des activités. La projection
+calcule le total matériel et conserve les deux bilans distincts.
 
 `node scripts/export-carbon-months.mjs /chemin/prive/registre.json` émet
 les agrégats publics. Ajouter le résultat validé comme clé `monthly.json`

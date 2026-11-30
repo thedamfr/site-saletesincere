@@ -81,6 +81,7 @@
 .carbon-card .carbon-empty { color: var(--muted); }
 .carbon-card .carbon-coverage { margin-top: .32rem; }
 .carbon-detail { margin-top: auto; padding-top: 1.3rem; font-size: .875rem; font-weight: 600; }
+.carbon-shell .carbon-reading-note { margin-top: .6rem; color: var(--muted); font-size: .875rem; }
 
 .carbon-history { border-top: 2px solid currentColor; margin-top: 3.25rem; scroll-margin-top: 1rem; }
 .carbon-history table { width: 100%; border-collapse: collapse; font-size: .95rem; }
@@ -108,8 +109,6 @@
 .carbon-table-value meter::-webkit-meter-optimum-value { background: #a07126; }
 .carbon-table-value meter::-moz-meter-bar { background: #a07126; }
 
-.carbon-method { max-width: 72ch; margin-top: 3rem; }
-.carbon-method p { margin-top: .9rem; }
 .carbon-sr, .carbon-skip:not(:focus) {
   position: absolute;
   width: 1px;
@@ -145,7 +144,6 @@
   border-block-start: 2px solid currentColor;
 }
 
-.carbon-monthly { border-block-start: 0; padding-block-start: 0; }
 .carbon-month-header {
   display: flex;
   flex-wrap: wrap;
