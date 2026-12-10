@@ -8,41 +8,25 @@ domain: observabilite
 
 ## Summary (30 secondes)
 
-La page `/carbone` présente la consommation électrique et les émissions
-estimées sur 7 ou 30 jours pour Penthouse, le Frigo, le M3 Pro et les prises
-Meross. Le site lit des agrégats quotidiens déposés dans un répertoire privé.
-Penthouse reprend les séries utilisées dans Grafana. Les autres équipements
-apparaissent comme indisponibles tant que leur collecte reste à raccorder.
-Les déplacements, les repas, la visio et les agrégats mensuels du matériel suivent les
-relevés par équipement. Le matériel distingue amortissement et achats ponctuels.
+La page `/carbone` présente les relevés électriques sur 7 ou 30 jours, puis
+les émissions mensuelles des activités professionnelles et du matériel. Elle
+compare chaque budget documenté au mois civil précédent. Pour novembre 2026,
+elle détaille aussi les achats de matériel choisis par le propriétaire et
+identifie les câbles exclus du calcul. Les relevés quotidiens de Penthouse
+proviennent des séries Grafana.
 
 ## Synthèse (3 minutes)
 
 Fastify rend la page sans PostgreSQL ni accès à Grafana, à Prometheus
-ou à Home Assistant. Un fichier par poste contient au plus 30 jours civils
-complets en UTC. La page n’affiche que la date, l’énergie, les émissions
-estimées et la couverture. Elle reste utilisable au clavier et sans
-JavaScript. L’origine des mesures est décrite sans exposer les adresses
-ni les labels d’infrastructure.
+ou à Home Assistant. Les relevés électriques couvrent au plus 30 jours
+civils complets en UTC. La page reste utilisable au clavier et sans
+JavaScript.
 
-Pour Penthouse, le compteur RAPL porte sur le processeur. L’export réutilise
-le calcul d’énergie et la série d’émissions Grafana. Le CO₂e est la somme de
-la série en g/s, multipliée par les 30 secondes entre évaluations. La
-couverture publique rapporte le nombre de secondes estimées à la durée de la
-période. La couverture de Grafana rapporte ce nombre aux échantillons CPU
-disponibles. L’énergie et le CO₂e peuvent couvrir des durées différentes.
-Un calcul à zéro et une lacune s’affichent différemment. Les postes restent
-indépendants puisqu’une prise peut alimenter une machine affichée.
-
-Home Assistant reste sur le réseau privé. Pour le raccordement futur, le
-producteur doit calculer le CO₂e par intervalle à partir des relevés
-d’énergie et du facteur applicable, déterminer l’équipement alimenté par
-chaque prise, puis exporter les totaux quotidiens. Les capteurs de
-température restent dans Home Assistant. Sur OVH, un CronJob interroge
-Prometheus depuis `observability` à 00 h 10 UTC chaque jour. Il peut
-modifier uniquement la ConfigMap dédiée à Penthouse. La production et le
-staging montent les agrégats en lecture seule.
-
+Penthouse mesure le processeur via RAPL. Les relevés d’énergie et d’émissions
+peuvent avoir des couvertures différentes. Une valeur nulle se distingue
+d’une lacune. Les postes restent indépendants puisqu’une prise peut alimenter
+une machine affichée. Le site lit les agrégats selon le
+[contrat de collecte](#contrat-de-dépôt-et-validation).
 
 La vue mensuelle présente le dernier bilan clos selon Europe/Paris. Elle
 affiche le dernier mois disponible si le mois attendu est encore à renseigner.
@@ -54,9 +38,17 @@ de données pour les visios et webinaires planifiés. Un repère sous chaque
 poste compare le train à la voiture individuelle et les repas végétariens
 au même nombre de repas au poulet. Seules les émissions des activités
 documentées entrent dans le total.
-Le matériel affiche le dernier mois clos documenté dans son propre registre.
-Il publie une estimation totale, ventilée entre amortissement et achats
-ponctuels. Les modèles, les prix et les justificatifs restent dans le Drive privé.
+
+La section matériel présente le dernier mois documenté et les mois précédents
+en archive. Chaque budget mensuel est comparé au même poste du mois civil
+précédent, y compris les amortissements et les achats ponctuels. Les écarts
+sont calculés avant arrondi. Le pourcentage prend le mois précédent pour
+base quand sa valeur est positive. Une valeur manquante ou un mois absent
+ne fournit aucune base de comparaison.
+
+Le détail public des achats de novembre comprend les dates, les désignations,
+les prix HT des lots et leurs émissions estimées. Les câbles hors périmètre
+figurent à part. Les justificatifs d’achat restent dans le registre privé.
 
 Le tableau Grafana Penthouse distingue les mesures CPU, l’attribution estimée
 par application et les volumes HTTP et NVMe. L’infrastructure partagée inclut le
@@ -76,6 +68,24 @@ Les périodes précédant la première collecte restent indisponibles.
 ## Annexes
 
 ### Contrat de dépôt et validation
+
+Pour Penthouse, le compteur RAPL porte sur le processeur. L’export réutilise
+le calcul d’énergie et la série d’émissions Grafana. Le CO₂e est la somme de
+la série en g/s, multipliée par les 30 secondes entre évaluations. La
+couverture publique rapporte le nombre de secondes estimées à la durée de la
+période. La couverture de Grafana rapporte ce nombre aux échantillons CPU
+disponibles. L’énergie et le CO₂e peuvent couvrir des durées différentes.
+Un calcul à zéro et une lacune s’affichent différemment. Les postes restent
+indépendants puisqu’une prise peut alimenter une machine affichée.
+
+Home Assistant reste sur le réseau privé. Pour le raccordement futur, le
+producteur doit calculer le CO₂e par intervalle à partir des relevés
+d’énergie et du facteur applicable, déterminer l’équipement alimenté par
+chaque prise, puis exporter les totaux quotidiens. Les capteurs de
+température restent dans Home Assistant. Sur OVH, un CronJob interroge
+Prometheus depuis `observability` à 00 h 10 UTC chaque jour. Il peut
+modifier uniquement la ConfigMap dédiée à Penthouse. La production et le
+staging montent les agrégats en lecture seule.
 
 Configurer `CARBON_SNAPSHOT_DIRECTORY` sur un répertoire privé et lisible
 par le site. Les fichiers attendus sont `penthouse.json`, `frigo.json`,
@@ -177,13 +187,22 @@ Le bloc facultatif `material` dans une entrée de `months` contient
 pour actualiser ce poste indépendamment du bilan des activités. La projection
 calcule le total matériel et conserve les deux bilans distincts.
 
+Pour publier un détail d’achat validé par le propriétaire, le renseigner dans
+`material.purchases` du [fichier versionné](../../server/data/carbon-months.json).
+Dans `items`, chaque ligne possède une date ISO, un `label`, le prix HT du lot
+en centimes (`priceExVatCents`) et ses émissions en grammes (`carbonGrams`).
+Dans `excluded`, seules la date et la désignation sont publiques. Ces lignes
+expliquent les achats ponctuels déjà comptés dans le total mensuel.
+Le site lit ce détail dans le fichier versionné. L’export issu du registre
+privé continue de fournir les agrégats.
+
 `node scripts/export-carbon-months.mjs /chemin/prive/registre.json` émet
 les agrégats publics. Ajouter le résultat validé comme clé `monthly.json`
 de la ConfigMap carbone ou dans le répertoire monté en qualification.
 L’option `--private` produit un rapport par client à conserver dans le registre
-privé. La version de secours livrée contient les seuls agrégats d’octobre
-2026. La qualification des rendez-vous et l’exécution de l’export se font à
-la clôture du mois.
+privé. Le [fichier de secours](../../server/data/carbon-months.json) conserve
+les agrégats mensuels validés. La qualification des rendez-vous et l’exécution
+de l’export se font à la clôture du mois.
 
 ### Tableau Grafana privé
 

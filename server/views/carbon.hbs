@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/carbone.css?v=3">
+  <link rel="stylesheet" href="/carbone.css?v=4">
   <link rel="stylesheet" href="/site-header.css?v=1">
   <link rel="stylesheet" href="/site-footer.css?v=1">
 </head>
@@ -129,20 +129,17 @@
         {{#with monthly.material}}<time datetime="{{month}}">{{label}}</time>{{/with}}
       </div>
       {{#with monthly.material}}
-      <div class="carbon-month-grid">
-        <div class="carbon-month-main">
-          <p class="carbon-month-amount">{{total}}</p>
-          {{#if partial}}<p>Estimation partielle</p>{{/if}}
-        </div>
-        <dl class="carbon-breakdown">
-          <div><dt>Amortissement</dt><dd>{{amortized}}</dd></div>
-          <div><dt>Achats ponctuels</dt><dd>{{oneOff}}</dd></div>
-        </dl>
-      </div>
+      {{> carbon-material-details this}}
       <p class="carbon-month-note">L’empreinte du matériel amorti est répartie sur plusieurs mois. Les achats ponctuels sont imputés au mois d’achat.</p>
       {{else}}
       <p>Le bilan matériel mensuel reste à renseigner.</p>
       {{/with}}
+      {{#each monthly.previousMaterial}}
+      <details class="carbon-month-archive">
+        <summary><time datetime="{{month}}">{{label}}</time> · {{total}} de matériel</summary>
+        {{> carbon-material-details this}}
+      </details>
+      {{/each}}
     </section>
   </main>
   {{> footer}}

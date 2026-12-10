@@ -410,6 +410,9 @@ handlebars.registerPartial('header', headerPartial);
 handlebars.registerPartial('carbon-month-details', fs.readFileSync(
   path.join(__dirname, 'server', 'views', 'partials', 'carbon-month-details.hbs'), 'utf8'
 ));
+handlebars.registerPartial('carbon-material-details', fs.readFileSync(
+  path.join(__dirname, 'server', 'views', 'partials', 'carbon-material-details.hbs'), 'utf8'
+));
 handlebars.registerPartial('carbon-app-estimate', fs.readFileSync(
   path.join(__dirname, 'server', 'views', 'partials', 'carbon-app-estimate.hbs'), 'utf8'
 ));

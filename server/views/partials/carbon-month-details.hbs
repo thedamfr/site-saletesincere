@@ -2,17 +2,21 @@
   <div class="carbon-month-main">
     <p class="carbon-month-amount">{{total}}</p>
     <p>Émissions professionnelles documentées hors matériel</p>
+    {{#if variation}}<p class="carbon-variation">{{variation}}</p>{{/if}}
+    {{#if comparisonNote}}<p class="carbon-variation">{{comparisonNote}}</p>{{/if}}
   </div>
   <div class="carbon-month-detail">
     <dl class="carbon-breakdown">
       {{#each kinds}}
       <div>
         <dt>{{label}}</dt><dd>{{value}}</dd>
+        {{#if variation}}<dd class="carbon-row-note">{{variation}}</dd>{{/if}}
         {{#if comparison}}<dd class="carbon-row-note">{{comparison}}</dd>{{/if}}
       </div>
       {{/each}}
       <div>
         <dt>Visio et webinaires</dt><dd>{{#if video}}{{video.value}}{{else}}Hors total{{/if}}</dd>
+        {{#if video.variation}}<dd class="carbon-row-note">{{video.variation}}</dd>{{/if}}
         <dd class="carbon-row-note">{{#if video}}{{video.duration}} planifiées dans mon agenda. Pour le réseau et les centres de données, je compte environ <a href="https://impactco2.fr/outils/usagenumerique/visioconference">{{video.hourlyRate}} par heure en HD sur réseau fixe</a>. Le switch Ethernet 10 Gbit/s du bureau sera mesuré à la prise.{{else}}Durée non renseignée dans mon agenda.{{/if}}</dd>
       </div>
     </dl>
@@ -21,7 +25,10 @@
       <summary>Voir la répartition par activité</summary>
       <dl class="carbon-breakdown">
         {{#each categories}}
-        <div><dt>{{label}}</dt><dd>{{value}}</dd></div>
+        <div>
+          <dt>{{label}}</dt><dd>{{value}}</dd>
+          {{#if variation}}<dd class="carbon-row-note">{{variation}}</dd>{{/if}}
+        </div>
         {{/each}}
       </dl>
     </details>

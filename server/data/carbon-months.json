@@ -1,6 +1,88 @@
 {
   "months": [
     {
+      "month": "2026-11",
+      "videoMinutes": 910,
+      "totalGrams": 8697.44,
+      "kinds": {
+        "travel": 5297.44,
+        "meal": 3400,
+        "lodging": 0,
+        "event": 0
+      },
+      "categories": {
+        "client": 8697.44,
+        "pro-bono": 0,
+        "other": 0
+      },
+      "comparisons": {
+        "train": {
+          "kilometers": 1808,
+          "grams": 5297.44
+        },
+        "vegetarianMeals": 4
+      },
+      "material": {
+        "amortizedGrams": 19547.8,
+        "oneOffGrams": 164891.03,
+        "partial": true,
+        "purchases": {
+          "items": [
+            {
+              "date": "2026-11-05",
+              "label": "Micro sans fil USB-C Elgato Wave Go",
+              "priceExVatCents": 8332,
+              "carbonGrams": 16900
+            },
+            {
+              "date": "2026-11-08",
+              "label": "Moniteur Viltrox DC-X2 avec cage et batterie NP-F550",
+              "priceExVatCents": 21167,
+              "carbonGrams": 42950
+            },
+            {
+              "date": "2026-11-10",
+              "label": "Support de fond EMART 3 × 3,6 m avec sac",
+              "priceExVatCents": 5665,
+              "carbonGrams": 16870
+            },
+            {
+              "date": "2026-11-17",
+              "label": "2 batteries SmallRig VB99 Lite de 99 Wh",
+              "priceExVatCents": 15728,
+              "carbonGrams": 44170
+            },
+            {
+              "date": "2026-11-17",
+              "label": "Plaque V-mount SmallRig 4505B",
+              "priceExVatCents": 7645,
+              "carbonGrams": 22760
+            },
+            {
+              "date": "2026-11-19",
+              "label": "Station de recharge de bureau EcoFlow RAPID Pro 320 W",
+              "priceExVatCents": 7562,
+              "carbonGrams": 21240
+            }
+          ],
+          "excluded": [
+            {
+              "date": "2026-11-07",
+              "label": "Câble HDMI 2.1 spiralé violet Alvin’s Cables"
+            },
+            {
+              "date": "2026-11-19",
+              "label": "Câble USB-C spiralé SmallRig 4793"
+            },
+            {
+              "date": "2026-11-19",
+              "label": "Câble Silkland 2-en-1 de 30 cm"
+            }
+          ]
+        }
+      }
+    },
+    {
       "month": "2026-10",
       "videoMinutes": 835,
       "totalGrams": 12545.43,

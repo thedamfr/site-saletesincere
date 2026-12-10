@@ -1,0 +1,47 @@
+<div class="carbon-month-grid">
+  <div class="carbon-month-main">
+    <p class="carbon-month-amount">{{total}}</p>
+    {{#if partial}}<p>Estimation partielle</p>{{/if}}
+    {{#if variation}}<p class="carbon-variation">{{variation}}</p>{{/if}}
+    {{#if comparisonNote}}<p class="carbon-variation">{{comparisonNote}}</p>{{/if}}
+  </div>
+  <dl class="carbon-breakdown">
+    <div>
+      <dt>Amortissement</dt><dd>{{amortized}}</dd>
+      {{#if amortizedVariation}}<dd class="carbon-row-note">{{amortizedVariation}}</dd>{{/if}}
+    </div>
+    <div>
+      <dt>Achats ponctuels</dt><dd>{{oneOff}}</dd>
+      {{#if oneOffVariation}}<dd class="carbon-row-note">{{oneOffVariation}}</dd>{{/if}}
+    </div>
+  </dl>
+</div>
+{{#with purchases}}
+<details class="carbon-month-activity carbon-purchases">
+  <summary>Voir le détail des achats</summary>
+  {{#if items}}
+  <ul class="carbon-purchase-list">
+    {{#each items}}
+    <li>
+      <div>
+        <time datetime="{{date}}">{{labelDate}}</time>
+        <p class="carbon-purchase-label">{{label}}</p>
+      </div>
+      <dl class="carbon-purchase-amounts">
+        <div><dt>Prix HT du lot</dt><dd>{{price}}</dd></div>
+        <div><dt>CO₂e estimé</dt><dd>{{carbon}}</dd></div>
+      </dl>
+    </li>
+    {{/each}}
+  </ul>
+  {{/if}}
+  {{#if excluded}}
+  <h3 class="carbon-excluded-title">Achats hors calcul</h3>
+  <ul class="carbon-purchase-list">
+    {{#each excluded}}
+    <li><div><time datetime="{{date}}">{{labelDate}}</time><p class="carbon-purchase-label">{{label}}</p></div></li>
+    {{/each}}
+  </ul>
+  {{/if}}
+</details>
+{{/with}}
