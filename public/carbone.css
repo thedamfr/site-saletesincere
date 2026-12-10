@@ -190,8 +190,30 @@
   outline-offset: 4px;
 }
 .carbon-shell .carbon-month-note { margin-top: .7rem; color: var(--muted); }
+.carbon-shell .carbon-variation { margin-top: .4rem; color: var(--muted); font-size: .9rem; }
 .carbon-month-archive { margin-top: 1.2rem; }
 .carbon-month-archive .carbon-month-grid { margin-top: .75rem; }
+
+.carbon-purchase-list { list-style: none; margin: .5rem 0 0; padding: 0; }
+.carbon-purchase-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: .4rem 2.2rem;
+  padding: .8rem 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.carbon-purchase-list time, .carbon-purchase-amounts dt { color: var(--muted); font-size: .875rem; }
+.carbon-purchase-label, .carbon-purchase-amounts dd { font-weight: 600; }
+.carbon-purchase-amounts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem 1rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.carbon-purchase-amounts dd { margin: 0; }
+.carbon-shell .carbon-excluded-title { margin-top: 1.25rem; font-size: 1.3rem; }
 
 .carbon-application-list { margin-block: 1rem 0; }
 .carbon-hosted-period, .carbon-app-share, .carbon-app-estimate small { color: var(--muted); }
@@ -209,6 +231,6 @@
 .carbon-hosted-method p { margin-block-start: .6rem; max-width: 72ch; }
 
 @media (max-width: 560px) {
-  .carbon-month-grid, .carbon-application-list > div { grid-template-columns: 1fr; }
+  .carbon-month-grid, .carbon-application-list > div, .carbon-purchase-list > li { grid-template-columns: minmax(0, 1fr); }
   .carbon-app-estimate { text-align: start; }
 }

@@ -11,19 +11,13 @@ process.env.DISABLE_STORAGE = 'true'
 process.env.DISABLE_WALL = 'true'
 const { buildApp } = await import('../../server.js')
 
-test('Golden Journey — footer, daily readings, change device and recover collection', async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), 'site-carbon-e2e-'))
-  t.after(() => rm(directory, { recursive: true, force: true }))
-  await writeFile(join(directory, 'penthouse.json'), JSON.stringify({ days: [
-    { day: '2026-11-26', energyKwh: 1.5, co2Grams: 32, coveredSeconds: 86400 },
-    { day: '2026-11-05', energyKwh: 2, co2Grams: 12, coveredSeconds: 43200 }
-  ] }))
+async function openCarbonSite(t, directory, now) {
   const app = await buildApp({
     databaseConfigured: false,
     initializeStorage: false,
     storageEnabled: false,
     carbonSnapshotDirectory: directory,
-    now: () => new Date('2026-11-27T12:00:00Z'),
+    now,
     podcastEpisodesFetcher: async () => []
   })
   t.after(() => app.close())
@@ -36,6 +30,18 @@ test('Golden Journey — footer, daily readings, change device and recover colle
   t.after(() => browser.close())
   const page = await browser.newPage({ javaScriptEnabled: false })
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, route => route.abort())
+  return { page, base }
+}
+
+test('Golden Journey — footer, daily readings, change device and recover collection', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'site-carbon-e2e-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  await writeFile(join(directory, 'penthouse.json'), JSON.stringify({ days: [
+    { day: '2026-11-26', energyKwh: 1.5, co2Grams: 32, coveredSeconds: 86400 },
+    { day: '2026-11-05', energyKwh: 2, co2Grams: 12, coveredSeconds: 43200 }
+  ] }))
+  const currentTime = new Date('2026-11-27T12:00:00Z')
+  const { page, base } = await openCarbonSite(t, directory, () => currentTime)
   await page.goto(base)
   await page.getByRole('contentinfo').getByRole('link', { name: 'Bilan carbone' }).click()
   assert.equal(new URL(page.url()).pathname, '/carbone')
@@ -170,4 +176,113 @@ test('Golden Journey — footer, daily readings, change device and recover colle
   const zeroVideo = august.getByRole('term').filter({ hasText: /Visio et webinaires/ }).locator('..')
   assert.match(await zeroVideo.innerText(), /0 g CO₂e/)
   assert.match(await zeroVideo.innerText(), /0 h 00 planifiées dans mon agenda/)
+
+})
+
+// Match each amount and variation to its own heading, including when two rows share a value.
+async function assertBreakdownRow(section, label, amount, variation) {
+  const row = section.getByText(label, { exact: true }).locator('..')
+  assert.equal(await row.getByText(amount, { exact: true }).isVisible(), true, label)
+  const comparison = variation + ' par rapport à octobre 2026'
+  assert.equal(await row.getByText(comparison, { exact: true }).isVisible(), true, `${label} — ${comparison}`)
+}
+
+test('Golden Journey — read November emissions, inspect purchases by keyboard and compare October on mobile', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'site-carbon-month-e2e-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const { page, base } = await openCarbonSite(t, directory, () => new Date('2026-12-01T10:00:00Z'))
+  await page.setViewportSize({ width: 320, height: 900 })
+  await page.goto(base + '/carbone')
+  const monthly = page.getByRole('region', { name: 'Déplacements, repas et visio' })
+  const november = monthly.locator(':scope > .carbon-month-grid')
+  await monthly.locator('.carbon-month-header time[datetime="2026-11"]').waitFor()
+  await november.getByText('9,13 kg CO₂e', { exact: true }).waitFor()
+  assert.match(await november.innerText(), /1\s808 km en train/)
+  assert.match(await november.innerText(), /4 repas végétariens/)
+  assert.match(await november.innerText(), /15 h 10 planifiées/)
+  assert.match(await november.innerText(), /-3,81 kg CO₂e \(-29,46 %\) par rapport à octobre 2026/)
+  await assertBreakdownRow(november, 'Déplacements', '5,3 kg CO₂e', '-1,3 kg CO₂e (-19,68 %)')
+  await assertBreakdownRow(november, 'Repas dehors', '3,4 kg CO₂e', '-2,55 kg CO₂e (-42,86 %)')
+  await assertBreakdownRow(november, 'Visio et webinaires', '430 g CO₂e', '+35,43 g CO₂e (+8,98 %)')
+  const activity = november.getByRole('group')
+  await activity.getByText('Voir la répartition par activité', { exact: true }).press('Enter')
+  assert.deepEqual(await activity.getByRole('term').allTextContents(), ['Missions clients', 'Pro bono', 'Autres activités pro', 'Visio non attribuée'])
+  await assertBreakdownRow(activity, 'Missions clients', '8,7 kg CO₂e', '+23,44 g CO₂e (+0,27 %)')
+  await assertBreakdownRow(activity, 'Pro bono', '0 kg CO₂e', '-3,02 kg CO₂e (-100 %)')
+  await assertBreakdownRow(activity, 'Autres activités pro', '0 kg CO₂e', '-850 g CO₂e (-100 %)')
+  await assertBreakdownRow(activity, 'Visio non attribuée', '430 g CO₂e', '+35,43 g CO₂e (+8,98 %)')
+
+  const october = monthly.locator('details').filter({ has: page.locator('summary time[datetime="2026-10"]') })
+  await october.locator(':scope > summary').press('Enter')
+  await october.getByText('12,94 kg CO₂e', { exact: true }).waitFor()
+  const material = page.getByRole('region', { name: 'Matériel', exact: true })
+  await material.locator('.carbon-month-header time[datetime="2026-11"]').waitFor()
+  const currentMaterial = material.locator(':scope > .carbon-month-grid')
+  await currentMaterial.getByText('184,44 kg CO₂e', { exact: true }).waitFor()
+  await currentMaterial.getByText('Estimation partielle', { exact: true }).waitFor()
+  assert.match(await currentMaterial.innerText(), /\+155,38 kg CO₂e \(\+534,74 %\) par rapport à octobre 2026/)
+  await assertBreakdownRow(currentMaterial, 'Amortissement', '19,55 kg CO₂e', '0 g CO₂e (0 %)')
+  await assertBreakdownRow(currentMaterial, 'Achats ponctuels', '164,89 kg CO₂e', '+155,38 kg CO₂e (+1\u202f633,92 %)')
+
+  const purchasesToggle = material.getByText('Voir le détail des achats', { exact: true })
+  const purchases = purchasesToggle.locator('..')
+  assert.equal(await purchases.getByRole('listitem').count(), 0)
+  await purchasesToggle.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  assert.equal(await purchasesToggle.evaluate(element => element === document.activeElement), true)
+  await page.keyboard.press('Enter')
+  const included = purchases.getByRole('list').first().getByRole('listitem')
+  const expectedItems = [
+    ['2026-11-05', 'Micro sans fil USB-C Elgato Wave Go', '83,32 €', '16,9 kg CO₂e'],
+    ['2026-11-08', 'Moniteur Viltrox DC-X2 avec cage et batterie NP-F550', '211,67 €', '42,95 kg CO₂e'],
+    ['2026-11-10', 'Support de fond EMART 3 × 3,6 m avec sac', '56,65 €', '16,87 kg CO₂e'],
+    ['2026-11-17', '2 batteries SmallRig VB99 Lite de 99 Wh', '157,28 €', '44,17 kg CO₂e'],
+    ['2026-11-17', 'Plaque V-mount SmallRig 4505B', '76,45 €', '22,76 kg CO₂e'],
+    ['2026-11-19', 'Station de recharge de bureau EcoFlow RAPID Pro 320 W', '75,62 €', '21,24 kg CO₂e']
+  ]
+  assert.equal(await included.count(), expectedItems.length)
+  for (const [date, label, price, carbon] of expectedItems) {
+    const item = included.filter({ has: page.getByText(label, { exact: true }) })
+    assert.equal(await item.locator('time').getAttribute('datetime'), date)
+    const priceRow = item.getByText('Prix HT du lot', { exact: true }).locator('..')
+    const carbonRow = item.getByText('CO₂e estimé', { exact: true }).locator('..')
+    assert.equal(await priceRow.getByText(price, { exact: true }).isVisible(), true, label)
+    assert.equal(await carbonRow.getByText(carbon, { exact: true }).isVisible(), true, label)
+  }
+  await purchases.getByRole('heading', { name: 'Achats hors calcul' }).waitFor()
+  const excluded = purchases.getByRole('list').nth(1).getByRole('listitem')
+  const expectedExcluded = [
+    ['2026-11-07', 'Câble HDMI 2.1 spiralé violet Alvin’s Cables'],
+    ['2026-11-19', 'Câble USB-C spiralé SmallRig 4793'],
+    ['2026-11-19', 'Câble Silkland 2-en-1 de 30 cm']
+  ]
+  assert.equal(await excluded.count(), expectedExcluded.length)
+  for (const [date, label] of expectedExcluded) {
+    const item = excluded.filter({ has: page.getByText(label, { exact: true }) })
+    assert.equal(await item.locator('time').getAttribute('datetime'), date)
+    assert.doesNotMatch(await item.innerText(), /€|CO₂e/)
+  }
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+  await purchasesToggle.press('Space')
+  assert.equal(await purchases.getByRole('listitem').count(), 0)
+  await page.keyboard.press('Tab')
+  const octoberMaterial = material.locator('details').filter({ has: page.locator('summary time[datetime="2026-10"]') })
+  assert.equal(await octoberMaterial.locator(':scope > summary').evaluate(element => element === document.activeElement), true)
+  await page.keyboard.press('Enter')
+  await octoberMaterial.getByText('29,06 kg CO₂e', { exact: true }).waitFor()
+  assert.match(await octoberMaterial.innerText(), /19,55 kg CO₂e/)
+  assert.match(await octoberMaterial.innerText(), /9,51 kg CO₂e/)
+  assert.doesNotMatch(await octoberMaterial.textContent(), /détail des achats|Elgato|SmallRig|EcoFlow|Viltrox|EMART|Câble/i)
+
+  await writeFile(join(directory, 'monthly.json'), JSON.stringify({ months: [{
+    month: '2026-11', material: { amortizedGrams: 0, oneOffGrams: 2000, partial: true,
+      purchases: { items: [{ date: '2026-11-05', label: 'private-test-label', priceExVatCents: 500, carbonGrams: 2000 }],
+        excluded: [{ date: '2026-11-06', label: 'private-test-invoice' }] } }
+  }] }))
+  await page.reload()
+  await currentMaterial.getByText('2 kg CO₂e', { exact: true }).first().waitFor()
+  assert.doesNotMatch(await page.content(), /private-test-label|private-test-invoice/)
+  assert.equal(await material.getByText('Voir le détail des achats', { exact: true }).count(), 0)
+  assert.equal((await page.request.get(base + '/monthly.json')).status(), 404)
 })
