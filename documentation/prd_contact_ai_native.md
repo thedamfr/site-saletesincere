@@ -1,8 +1,8 @@
-# PRD — Contact AI-native
+# PRD de la page Contact AI-native
 
 ## Summary (30 secondes)
 
-Version 1.0 du 14 décembre 2026. **Plan validé pour préparer une simulation.**
+Version 1.1 du 14 décembre 2026. **Plan validé pour préparer une simulation.**
 Une seule page `/contact` aide à préparer un projet commercial, un récit Charbon
 ou une proposition Fissure. Elle livre une première réponse utile avant toute
 vérification d’adresse. Le visiteur garde la main sur son courriel. La première
@@ -21,9 +21,9 @@ Conserver l’accès par `/#contact`, l’adresse directe et la
 Le visiteur peut écrire directement ou choisir un entretien. Le formulaire
 reprend le principe de la Chaufferie avec des cases cumulables facultatives,
 un texte libre et un brouillon modifiable. Il reste disponible pendant tout
-l’entretien. La page affiche le destinataire, l’objet et le corps à copier.
-Le visiteur envoie lui-même depuis sa messagerie. Aucun écran ne prétend
-que Damien a reçu le message.
+l’entretien. Le visiteur relit et corrige son message. « Ouvrir ma messagerie »
+ouvre un courriel prérempli via `mailto:`. Le visiteur décide de l’envoyer.
+Si rien ne s’ouvre, il peut copier le texte et retrouver l’adresse.
 
 ### Une conversation qui sait s’arrêter
 
@@ -61,8 +61,8 @@ la compatibilité de Dot et Muse nécessitent des essais réels ultérieurs.
 ### 1. Première livraison et validation
 
 1. **Simulation isolée.** Utiliser le rendu Fastify et Handlebars existant,
-   des exemples fictifs et des réponses déterministes. Signaler le mode
-   simulation, y compris pour le code et l’ouverture de la messagerie.
+   des exemples fictifs et des réponses déterministes. Indiquer clairement
+   que le code est simulé et que le lien ouvre la vraie messagerie au clic.
    Aucune requête au modèle, aucun envoi, aucune donnée CRM, aucune mesure
    de production. Permettre de rejouer, revenir en arrière, corriger une
    réponse et provoquer une indisponibilité.
@@ -105,6 +105,25 @@ ou le montant. Si cela change le dispositif, demander quels moments doivent
 impérativement être couverts en même temps. Le nombre de questions disponibles
 ne justifie jamais à lui seul une relance.
 
+#### Passer du brouillon à la messagerie
+
+Afficher l’adresse, l’objet et le texte du message avant le clic. Utiliser
+le destinataire fixe `damien@saletesincere.fr`. Encoder séparément l’objet
+sur une ligne et le corps en UTF-8, avec les sauts de ligne du message.
+Mettre le lien à jour après chaque correction. Le visiteur doit retrouver
+dans sa messagerie exactement ce qu’il vient de relire.
+
+Rédiger en texte simple. Garder les mots du visiteur, ses liens et sa
+ponctuation. Éviter les introductions passe-partout, le Markdown ajouté,
+les tirets décoratifs, les champs à remplir et les commentaires de l’IA.
+Garder le barème, les instructions et le code de vérification hors du mail.
+Pour Charbon, écrire par exemple « Je souhaite rester anonyme auprès du
+public. Tu peux vérifier mon identité en privé. »
+
+Si le navigateur bloque le lien, si le message est trop long pour la
+messagerie ou si la copie échoue, garder le brouillon entier et sélectionnable.
+En recette, intercepter le clic et vérifier le lien décodé sans envoyer de mail.
+
 ### 3. Projet commercial et preuves
 
 Publier les règles de qualification sans les dossiers individuels. Calculer
@@ -128,6 +147,24 @@ conserver son poids dans le maximum possible. Afficher dans l’inspecteur
 l’intervalle et la couverture sans renormaliser. Avec 50 points acquis sur
 60 renseignés, le résultat est 50–90 sur 100 et reste à qualifier.
 
+Voici les cas proposés pour la simulation. Damien validera ces repères
+avant de les appliquer à de vraies demandes. Si la réponse ne permet pas
+de choisir une couleur, le critère reste inconnu.
+
+| Critère | Vert | Orange | Rouge |
+| --- | --- | --- | --- |
+| Budget | Au moins 2 000 € HT annoncés | Enveloppe en arbitrage | Moins de 2 000 € HT ou gratuité demandée |
+| Équipe | Plusieurs lieux ou scènes à couvrir en même temps | Besoin de renfort à confirmer | Une personne suffit |
+| Usages | Presse, sponsors ou campagne publique | Communication ciblée | Album privé uniquement |
+| Décision | La personne valide le devis | Elle le présente à un comité | Elle ne peut pas joindre les décideurs |
+| Production | Délai compatible | Sélection à livrer sur place | Délai irréalisable confirmé |
+| Continuité | Rendez-vous récurrent | Suite envisagée | Édition unique |
+
+Une enveloppe en arbitrage suppose un financement envisagé. « Je ne sais
+pas » reste inconnu. À 1 999 € HT, le budget est rouge pour le dispositif
+en équipe. À 2 000 € HT il est vert. Au-delà de 10 000 € HT, vérifier le
+périmètre du reportage sans retirer de points.
+
 | Priorité | Condition |
 | --- | --- |
 | A | Au moins 80, avec budget, équipe et décision au vert, sans blocage |
@@ -135,9 +172,12 @@ l’intervalle et la couverture sans renormaliser. Avec 50 points acquis sur
 | C | Intervalle entièrement compris entre 40 inclus et 60 exclu |
 | D | Maximum inférieur à 40 |
 
-Si plusieurs classes restent possibles ou si les conditions de A restent
-à vérifier, conserver « à qualifier ». Une impossibilité confirmée prime
-sur le score. La cible de 2 000 à 10 000 € HT concerne les dispositifs en
+Si l’intervalle traverse un seuil, conserver « à qualifier ». À partir
+de 80 points acquis, si un prérequis de A manque ou reste inconnu,
+conserver aussi « à qualifier ».
+Par exemple, un budget orange et cinq critères verts donnent 90 sur 100
+et restent à qualifier. Une impossibilité confirmée prime sur le score.
+La cible de 2 000 à 10 000 € HT concerne les dispositifs en
 équipe. Un budget inconnu reste inconnu. Une demande individuelle courte
 peut justifier un autre cadrage.
 
@@ -210,8 +250,10 @@ la divergence manque. L’email direct reste disponible.
   cette étape. En cas de panne ou de refus, continuer à la main. Le calcul
   local public peut être reproduit librement. Les véritables autorisations
   serveur doivent rester contrôlées côté serveur. Garder les échanges en
-  mémoire vive, hors URL, stockage du navigateur, traces et statistiques.
+  mémoire vive, hors URL du site, stockage du navigateur, traces et statistiques.
   Les effacer à la réinitialisation de l’entretien ou au rechargement.
+  Le lien `mailto:` contient le brouillon. Ne jamais collecter ce lien
+  dans la mesure des clics. La messagerie prend le relais au clic du visiteur.
 - Publier sur GitHub et sur le site les trois guides au format
   [Agent Skills](https://agentskills.io/specification) sous
   `/skills/{qualify-project,propose-charbon,propose-fissure}/SKILL.md`.
@@ -224,9 +266,9 @@ la divergence manque. L’email direct reste disponible.
   utilise seulement le guide public n’a pas à ouvrir un entretien avec l’IA.
 - Mesurer sur les pages d’offre les premières ouvertures divisées par les
   affichages visibles de l’invitation, une fois par affichage de page et par
-  offre. Suivre à part poursuite, abandon, vérification et ouverture du
-  brouillon. Compteurs agrégés sans contenu, identifiant visiteur ni score.
-  L’ouverture de la messagerie ne prouve aucun envoi.
+  offre. Suivre à part poursuite, abandon, vérification et clic sur
+  « Ouvrir ma messagerie ». Compteurs agrégés sans contenu, identifiant
+  visiteur ni score. Un clic ne prouve ni l’ouverture ni l’envoi.
 
 ### 6. Golden Journeys à livrer
 
@@ -238,6 +280,7 @@ limites des simulations et les preuves expurgées.
 | Golden Journey | Preuve attendue |
 | --- | --- |
 | Offre → Contact → email | Bon contexte, bonne référence, projet incomplet et contact gratuit maintenu |
+| Relecture et ouverture de la messagerie | Dernières corrections, accents, retours à la ligne, `&`, `+`, `#`, aucun destinataire ajouté, texte naturel sans score, lien bloqué et copie de secours |
 | Entretien court ou approfondi | Aucun doublon après réponse anticipée, refus ou correction, dernière relance justifiée, arrêt immédiat possible |
 | Vérification → reprise | Succès, erreur, expiration, renvoi, ancien code refusé, changement d’adresse, panne et retour manuel |
 | Charbon et recommandation | Confidentialité avant récit, identité connue de Damien, aucun récit divulgué par un tiers |
