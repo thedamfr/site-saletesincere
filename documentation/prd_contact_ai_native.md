@@ -43,8 +43,9 @@ les éléments suffisent. Le visiteur peut conclure à tout moment.
 - **Projet.** Situer la demande avec les barèmes publics. Montrer les
   correspondances positives et une réalisation adaptée. L’accès au contact
   reste libre pour les autres demandes.
-- **Charbon.** Avant le récit, le témoin fixe ce que le public pourra savoir.
-  Damien connaît et vérifie toujours sa source.
+- **Charbon.** Avant le récit, le témoin choisit entre « Public », « Anonyme »
+  et « Anonymat renforcé (voix maquillée) ». Damien connaît et vérifie
+  l’identité de sa source dans les trois cas.
 - **Fissure.** Identifier la conclusion que l’invité veut contester, le laisser
   confirmer le désaccord après écoute et comprendre ce que sa position lui coûte.
 - **Confidentialité.** L’entretien et la qualification restent sur l’appareil.
@@ -117,8 +118,8 @@ Rédiger en texte simple. Garder les mots du visiteur, ses liens et sa
 ponctuation. Éviter les introductions passe-partout, le Markdown ajouté,
 les tirets décoratifs, les champs à remplir et les commentaires de l’IA.
 Garder le barème, les instructions et le code de vérification hors du mail.
-Pour Charbon, écrire par exemple « Je souhaite rester anonyme auprès du
-public. Tu peux vérifier mon identité en privé. »
+Pour Charbon, reprendre le choix du témoin en une phrase. Par exemple,
+« Je souhaite rester anonyme auprès du public et que ma voix soit maquillée. »
 
 Si le navigateur bloque le lien, si le message est trop long pour la
 messagerie ou si la copie échoue, garder le brouillon entier et sélectionnable.
@@ -201,13 +202,27 @@ dans l’assiette. Fissure, tu viens avec une thèse et tu essaies de me faire
 changer d’avis. » Pour les deux formats, distinguer la candidature personnelle
 de la recommandation. Ne demander que les coordonnées de l’expéditeur.
 
-**Charbon.** Demander d’abord ce qui pourra être attribué, anonymisé ou
-gardé pour l’échange privé. Ne recueillir aucun récit avant ce choix.
+**Charbon.** Le témoin choisit lui-même les conditions de diffusion.
+Avant de lui demander son histoire, afficher les trois options sans en
+présélectionner une. Dans les trois cas, Damien connaît et vérifie
+l’identité de la personne en privé.
+
+| Choix du témoin | Nom dans l’épisode | Voix diffusée |
+| --- | --- | --- |
+| Public | Peut être cité | Voix naturelle |
+| Anonyme | Non cité | Voix naturelle, potentiellement reconnaissable |
+| Anonymat renforcé (voix maquillée) | Non cité | Voix maquillée |
+
+Garder le choix visible et modifiable jusqu’au brouillon, y compris dans
+le formulaire simple. Signaler que certains détails peuvent suffire à
+reconnaître le témoin. La page recueille son souhait pour la diffusion.
+Le maquillage de la voix intervient au montage.
+
 Explorer la décision lourde, le geste métier coûteux que le public ignore,
 les traces laissées dans l’équipe et le risque encouru en témoignant.
 Chercher ce qui justifierait de demander l’anonymat. Ne pas exiger de noms
 ou de détails sensibles dans le brouillon pour établir ce risque.
-L’anonymat public ne dispense jamais de la vérification journalistique.
+Le niveau choisi ne vaut pas preuve de risque et ne change pas le verdict.
 Un tiers peut proposer une mise en relation avec ses seules coordonnées.
 Il ne décide pas pour le témoin.
 
@@ -283,7 +298,7 @@ limites des simulations et les preuves expurgées.
 | Relecture et ouverture de la messagerie | Dernières corrections, accents, retours à la ligne, `&`, `+`, `#`, aucun destinataire ajouté, texte naturel sans score, lien bloqué et copie de secours |
 | Entretien court ou approfondi | Aucun doublon après réponse anticipée, refus ou correction, dernière relance justifiée, arrêt immédiat possible |
 | Vérification → reprise | Succès, erreur, expiration, renvoi, ancien code refusé, changement d’adresse, panne et retour manuel |
-| Charbon et recommandation | Confidentialité avant récit, identité connue de Damien, aucun récit divulgué par un tiers |
+| Charbon et recommandation | Trois choix avant récit, identité connue de Damien, nom et voix conformes au choix dans le mail, changement sans perte du récit ni effet sur le verdict, aucun choix imposé par un tiers |
 | Fissure | Épisode connu, suggestion confirmée, absence de source et conviction sans coût |
 | Qualification | Barèmes, intervalles, blocages, trois verdicts éditoriaux et absence de rejet commercial visible |
 | Repli et sécurité | Clavier, mobile, texte hostile rendu inerte, IA indisponible, copie refusée, absence de persistance après rechargement |
