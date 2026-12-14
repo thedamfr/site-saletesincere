@@ -1,0 +1,253 @@
+# PRD — Contact AI-native
+
+## Summary (30 secondes)
+
+Version 1.0 du 14 décembre 2026. **Plan validé pour préparer une simulation.**
+Une seule page `/contact` aide à préparer un projet commercial, un récit Charbon
+ou une proposition Fissure. Elle livre une première réponse utile avant toute
+vérification d’adresse. Le visiteur garde la main sur son courriel. La première
+livraison attendue est une prévisualisation rejouable à faire valider par Damien
+avant de brancher un modèle ou un envoi de code.
+
+## Synthèse (3 minutes)
+
+### Une page et trois intentions
+
+Depuis les offres, le podcast, le menu et le pied de page, ouvrir la même page.
+Une ancre publique comme `/contact#photographie` peut indiquer le contexte.
+Conserver l’accès par `/#contact`, l’adresse directe et la
+[session gratuite quel que soit le budget](production-podcast.md).
+
+Le visiteur peut écrire directement ou choisir un entretien. Le formulaire
+reprend le principe de la Chaufferie avec des cases cumulables facultatives,
+un texte libre et un brouillon modifiable. Il reste disponible pendant tout
+l’entretien. La page affiche le destinataire, l’objet et le corps à copier.
+Le visiteur envoie lui-même depuis sa messagerie. Aucun écran ne prétend
+que Damien a reçu le message.
+
+### Une conversation qui sait s’arrêter
+
+Le site donne d’abord un conseil, un exemple pertinent ou un angle à travailler.
+Si le visiteur veut poursuivre avec l’IA, afficher « Pour continuer, vérifie
+ton adresse e-mail ». Une seule vérification par entretien, sans compte.
+Préserver les réponses dans l’onglet.
+
+Viser deux relances utiles. **Ne jamais reposer une question déjà traitée**,
+même autrement formulée. Exploiter les réponses anticipées. Proposer une
+relance supplémentaire seulement si elle peut changer le conseil, le verdict
+ou le contenu utile du courriel. Passer directement au brouillon dès que
+les éléments suffisent. Le visiteur peut conclure à tout moment.
+
+### Décisions et limites
+
+- **Projet.** Situer la demande avec les barèmes publics. Montrer les
+  correspondances positives et une réalisation adaptée. L’accès au contact
+  reste libre pour les autres demandes.
+- **Charbon.** Avant le récit, le témoin fixe ce que le public pourra savoir.
+  Damien connaît et vérifie toujours sa source.
+- **Fissure.** Identifier la conclusion que l’invité veut contester, le laisser
+  confirmer le désaccord après écoute et comprendre ce que sa position lui coûte.
+- **Confidentialité.** L’entretien et la qualification restent sur l’appareil.
+  La vérification réelle nécessitera un traitement distinct de l’adresse.
+  Les agents personnels et la messagerie ont leurs propres règles de conservation.
+
+L’indicateur commercial principal est le taux de clic pour commencer depuis
+une offre. Évaluer séparément les abandons à la vérification. La simulation
+valide les choix d’expérience. La qualité de l’IA, la réception des codes et
+la compatibilité de Dot et Muse nécessitent des essais réels ultérieurs.
+
+## Annexes
+
+### 1. Première livraison et validation
+
+1. **Simulation isolée.** Utiliser le rendu Fastify et Handlebars existant,
+   des exemples fictifs et des réponses déterministes. Signaler le mode
+   simulation, y compris pour le code et l’ouverture de la messagerie.
+   Aucune requête au modèle, aucun envoi, aucune donnée CRM, aucune mesure
+   de production. Permettre de rejouer, revenir en arrière, corriger une
+   réponse et provoquer une indisponibilité.
+2. **Recette par Damien.** Un panneau réservé à la prévisualisation permet
+   d’inspecter intention, pertinence, informations acquises ou absentes,
+   motif de chaque relance ou arrêt, état de vérification, détail du barème,
+   référence et brouillon. Valider les formulations, les cas où le site doit
+   se taire et les limites de confidentialité. Attendre cette validation avant
+   l’intégration réelle.
+3. **POC local.** Rejouer les mêmes cas en français sur appareil compatible.
+   Comparer pertinence des relances, oublis, répétitions, délai à froid et à
+   chaud, disponibilité mobile et coût du téléchargement. Documenter le choix
+   dans un ADR. Aucun passage à Next.js prévu pour cette évolution.
+4. **Intégration puis mesure.** Qualifier la vérification réelle séparément,
+   tester les agents, puis comparer les accroches par offre. Une livraison
+   sur un environnement partagé suit le [circuit du site](livraison-continue.md)
+   et nécessite son propre mandat.
+
+### 2. Décider de la prochaine question
+
+Conserver en mémoire les sujets déjà demandés et les informations apportées
+par chaque réponse. Distinguer une information absente d’un refus ou d’un
+« je ne sais pas ». Une réponse peut couvrir plusieurs sujets. Une correction
+remplace le fait concerné et recalcule la suite sans redémarrer l’entretien.
+Un changement de mode conserve le travail. Ne jamais transférer un récit
+confidentiel vers un autre brouillon sans choix explicite.
+
+| Situation | Comportement attendu |
+| --- | --- |
+| Tout est dit dès le premier message | Fournir la réponse utile et le brouillon, sans code ni relance inutile |
+| Il manque un élément décisif | Demander seulement ce qui changerait la suite, une question à la fois |
+| Réponse ambiguë | Une clarification au plus, comptée parmi les relances, sur le point encore inconnu |
+| Deux relances ont déjà eu lieu | Proposer au plus une précision décisive et facultative, puis conclure |
+| Information déjà fournie, inconnue déclarée, refus ou question passée | Écarter le sujet des relances, y compris sous une autre formulation |
+| Arrêt demandé ou aucune nouvelle information utile | Donner le brouillon avec les éléments disponibles |
+
+Exemple de recette. « Deux scènes en parallèle, photos pour les sponsors le
+soir même, budget pas encore voté. » Éviter de redemander les usages, le délai
+ou le montant. Si cela change le dispositif, demander quels moments doivent
+impérativement être couverts en même temps. Le nombre de questions disponibles
+ne justifie jamais à lui seul une relance.
+
+### 3. Projet commercial et preuves
+
+Publier les règles de qualification sans les dossiers individuels. Calculer
+sur l’appareil. Une classification commerciale mesure la priorité à donner
+au projet. Elle ne prédit pas la signature. Aucun résultat négatif dans
+l’interface visiteur ou dans son courriel.
+
+**Partenariat de contenu.** Utiliser l’affinité éditoriale, la crédibilité
+tech recherchée, l’expérience d’achat de contenus et la perspective de durée.
+A correspond à une affinité forte avec preuve d’achat, B à une affinité partielle
+ou à un budget incertain, C à une demande hors périmètre ou à une capacité
+insuffisante établie. Ne pas déduire une capacité économique du nom d’une
+entreprise. Pour le coaching, la rédaction en chef et la production de podcast,
+qualifier objectif, difficulté et échéance sans inventer de note.
+
+**Événement photo ou vidéo en équipe.** Compter 20 points chacun pour le
+budget, le besoin d’équipe, les usages des contenus et la décision d’achat.
+Ajouter 10 points chacun pour la faisabilité de production et la continuité.
+Vert vaut tous les points, orange la moitié, rouge zéro. Pour chaque inconnue,
+conserver son poids dans le maximum possible. Afficher dans l’inspecteur
+l’intervalle et la couverture sans renormaliser. Avec 50 points acquis sur
+60 renseignés, le résultat est 50–90 sur 100 et reste à qualifier.
+
+| Priorité | Condition |
+| --- | --- |
+| A | Au moins 80, avec budget, équipe et décision au vert, sans blocage |
+| B | Intervalle entièrement compris entre 60 inclus et 80 exclu |
+| C | Intervalle entièrement compris entre 40 inclus et 60 exclu |
+| D | Maximum inférieur à 40 |
+
+Si plusieurs classes restent possibles ou si les conditions de A restent
+à vérifier, conserver « à qualifier ». Une impossibilité confirmée prime
+sur le score. La cible de 2 000 à 10 000 € HT concerne les dispositifs en
+équipe. Un budget inconnu reste inconnu. Une demande individuelle courte
+peut justifier un autre cadrage.
+
+Choisir une seule preuve pertinente en respectant le rôle réellement tenu.
+
+- [leboncoin tech](https://saletesincere.fr/damien-cavailles) pour le travail
+  d’éditeur et WeLoveDevs pour les articles signés.
+- [Insitoo](https://insitoo.com/le-numerique-responsable/) et
+  [EuraCreative](https://app.livestorm.co/p/bf678e23-b016-4c5e-994a-663b6cfa1e90)
+  pour l’animation de webinaires.
+- [Épisode OCCT](https://podcasts.saletesincere.fr/@charbonwafer/episodes/charbon-les-petits-de-douai-qui-travaillent-avec-intel-et-amd)
+  pour l’entretien, la réalisation et le montage.
+- [Reportages](photographie.md) pour le Forum PHP, dotAI/dotJS, les Hodéfi
+  Awards et les Masters de Feu.
+
+### 4. Charbon et Fissure
+
+Présenter les deux formats avant d’ouvrir un champ de récit. « Charbon, tu
+me racontes ce qui s’est passé en cuisine et que le client n’a jamais vu
+dans l’assiette. Fissure, tu viens avec une thèse et tu essaies de me faire
+changer d’avis. » Pour les deux formats, distinguer la candidature personnelle
+de la recommandation. Ne demander que les coordonnées de l’expéditeur.
+
+**Charbon.** Demander d’abord ce qui pourra être attribué, anonymisé ou
+gardé pour l’échange privé. Ne recueillir aucun récit avant ce choix.
+Explorer la décision lourde, le geste métier coûteux que le public ignore,
+les traces laissées dans l’équipe et le risque encouru en témoignant.
+Chercher ce qui justifierait de demander l’anonymat. Ne pas exiger de noms
+ou de détails sensibles dans le brouillon pour établir ce risque.
+L’anonymat public ne dispense jamais de la vérification journalistique.
+Un tiers peut proposer une mise en relation avec ses seules coordonnées.
+Il ne décide pas pour le témoin.
+
+**Fissure.** Accepter un Wafer, une conclusion d’épisode ou une opinion libre.
+Chercher dans un catalogue local de conclusions vérifiées et sourcées.
+Proposer jusqu’à trois écoutes, laisser confirmer ou corriger la correspondance.
+Ne pas prêter de thèse à Damien en l’absence de source. Évaluer le désaccord
+réel et le coût de la position défendue. Une divergence de vocabulaire seule
+ne suffit pas.
+
+Les deux formats rendent une appréciation argumentée, révisable, sans note
+chiffrée ni promesse d’invitation. Utiliser « Il y a un épisode » quand les
+critères sont réunis, « Il y a quelque chose à creuser » quand une inconnue
+peut changer l’angle, « On n’a pas encore trouvé l’angle » quand le récit ou
+la divergence manque. L’email direct reste disponible.
+
+### 5. IA, vérification et agents
+
+- Tester d’abord la [Prompt API](https://developer.chrome.com/docs/ai/prompt-api)
+  pour exploiter un modèle géré par le navigateur sans serveur d’inférence.
+  Vérifier la prise en charge effective du français avant tout usage.
+  Ne rien télécharger automatiquement à l’arrivée. En cas d’absence,
+  de refus, de délai excessif ou de sortie invalide, préserver les réponses et
+  revenir au formulaire. Évaluer Transformers.js pour le classement local et
+  WebLLM pour la génération si le POC le justifie.
+- Contrôler la pertinence à chaque tour. Recentrer une demande hors sujet et
+  arrêter l’assistance en cas de détournement. Le code valide les sorties,
+  décide des transitions, fixe destinataire, références et liens, rend le
+  texte sans HTML actif et borne taille et durée. Le modèle ne peut ni publier,
+  ni envoyer, ni modifier le site. Prévoir une politique CSP restrictive.
+- Tester dans la simulation le principe de Colossus. Pour la version réelle,
+  proposer un code transactionnel à six chiffres,
+  valable dix minutes, cinq essais, renvoi après une minute invalidant le
+  précédent. Vérification à usage unique côté serveur, liée à l’entretien.
+  Limiter les demandes par adresse et origine réseau. Isoler ces données de
+  la newsletter et du CRM. Ne journaliser ni code, ni récit, ni brouillon.
+  Borner la conservation technique des tentatives et la documenter avant
+  activation. Un code confirme l’accès à une boîte, sans attester l’identité.
+- Seules les données nécessaires à la vérification quittent l’appareil pour
+  cette étape. En cas de panne ou de refus, continuer à la main. Le calcul
+  local public peut être reproduit librement. Les véritables autorisations
+  serveur doivent rester contrôlées côté serveur. Garder les échanges en
+  mémoire vive, hors URL, stockage du navigateur, traces et statistiques.
+  Les effacer à la réinitialisation de l’entretien ou au rechargement.
+- Publier sur GitHub et sur le site les trois guides au format
+  [Agent Skills](https://agentskills.io/specification) sous
+  `/skills/{qualify-project,propose-charbon,propose-fissure}/SKILL.md`.
+  Les relier depuis [`/llms.txt`](https://llmstxt.org/), un lien HTML visible
+  sur Contact et les pages pertinentes. Ajouter `/contact` au sitemap.
+  WebMCP complète le navigateur lorsqu’il est disponible. Ne présumer aucune
+  installation ni découverte automatique. Dot et Muse doivent pouvoir préparer
+  le même brouillon sans installation, rendre la main pour une éventuelle
+  vérification et laisser le visiteur relire puis envoyer. Un agent qui
+  utilise seulement le guide public n’a pas à ouvrir un entretien avec l’IA.
+- Mesurer sur les pages d’offre les premières ouvertures divisées par les
+  affichages visibles de l’invitation, une fois par affichage de page et par
+  offre. Suivre à part poursuite, abandon, vérification et ouverture du
+  brouillon. Compteurs agrégés sans contenu, identifiant visiteur ni score.
+  L’ouverture de la messagerie ne prouve aucun envoi.
+
+### 6. Golden Journeys à livrer
+
+Prévoir `npm run preview:contact`, `npm run test:e2e:contact` et
+`npm run test:qualification`. Ces commandes restent à créer dans le lot de
+simulation. Joindre à chaque PR les résultats de la révision testée, les
+limites des simulations et les preuves expurgées.
+
+| Golden Journey | Preuve attendue |
+| --- | --- |
+| Offre → Contact → email | Bon contexte, bonne référence, projet incomplet et contact gratuit maintenu |
+| Entretien court ou approfondi | Aucun doublon après réponse anticipée, refus ou correction, dernière relance justifiée, arrêt immédiat possible |
+| Vérification → reprise | Succès, erreur, expiration, renvoi, ancien code refusé, changement d’adresse, panne et retour manuel |
+| Charbon et recommandation | Confidentialité avant récit, identité connue de Damien, aucun récit divulgué par un tiers |
+| Fissure | Épisode connu, suggestion confirmée, absence de source et conviction sans coût |
+| Qualification | Barèmes, intervalles, blocages, trois verdicts éditoriaux et absence de rejet commercial visible |
+| Repli et sécurité | Clavier, mobile, texte hostile rendu inerte, IA indisponible, copie refusée, absence de persistance après rechargement |
+| Agents et mesure | Guides accessibles, reprise humaine, distinction entre navigateur simulé et agents réels, clics dédupliqués |
+
+Requalifier aussi la navigation, la photographie, le podcast et son offre de
+production. Sans JavaScript, conserver l’adresse lisible et un courriel type.
+Sans PostgreSQL, les contenus publics et le contact manuel doivent rester
+utilisables. Le retour arrière de la prévisualisation doit être possible sans
+migration ni changement de données.
