@@ -2,7 +2,7 @@
 
 ## Summary (30 secondes)
 
-Version 1.1 du 14 décembre 2026. **Plan validé pour préparer une simulation.**
+Version 1.2 du 14 décembre 2026. **Plan validé pour préparer une simulation.**
 Une seule page `/contact` aide à préparer un projet commercial, un récit Charbon
 ou une proposition Fissure. Elle livre une première réponse utile avant toute
 vérification d’adresse. Le visiteur garde la main sur son courriel. La première
@@ -27,7 +27,10 @@ Si rien ne s’ouvre, il peut copier le texte et retrouver l’adresse.
 
 ### Une conversation qui sait s’arrêter
 
-Le site donne d’abord un conseil, un exemple pertinent ou un angle à travailler.
+Le site réagit à ce que le visiteur vient de raconter. Pour le podcast,
+tester une estimation de l’intérêt pour Damien sur 5, expliquée en une
+phrase. Afficher la prochaine question au milieu de l’échange. Proposer
+de répondre ou de passer directement au mail, à chaque tour.
 Si le visiteur veut poursuivre avec l’IA, afficher « Pour continuer, vérifie
 ton adresse e-mail ». Une seule vérification par entretien, sans compte.
 Préserver les réponses dans l’onglet.
@@ -94,7 +97,9 @@ confidentiel vers un autre brouillon sans choix explicite.
 | Situation | Comportement attendu |
 | --- | --- |
 | Tout est dit dès le premier message | Fournir la réponse utile et le brouillon, sans code ni relance inutile |
-| Il manque un élément décisif | Demander seulement ce qui changerait la suite, une question à la fois |
+| Il manque un élément décisif | Partir d’un détail du récit pour poser une seule question. Garder la réponse précédente et l’avis visibles |
+| Le visiteur répond | Montrer ce que la précision change ou laisse en suspens, puis actualiser le brouillon |
+| Le visiteur choisit de passer | Arrêter l’entretien immédiatement. Conserver l’avis et préparer le mail sans réponse supposée, code ni question supplémentaire |
 | Réponse ambiguë | Une clarification au plus, comptée parmi les relances, sur le point encore inconnu |
 | Deux relances ont déjà eu lieu | Proposer au plus une précision décisive et facultative, puis conclure |
 | Information déjà fournie, inconnue déclarée, refus ou question passée | Écarter le sujet des relances, y compris sous une autre formulation |
@@ -233,8 +238,41 @@ Ne pas prêter de thèse à Damien en l’absence de source. Évaluer le désacc
 réel et le coût de la position défendue. Une divergence de vocabulaire seule
 ne suffit pas.
 
-Les deux formats rendent une appréciation argumentée, révisable, sans note
-chiffrée ni promesse d’invitation. Utiliser « Il y a un épisode » quand les
+#### Une relance en situation
+
+Dans la simulation, ouvrir aussi un scénario en cours de route. Le témoin
+a déjà choisi son niveau de confidentialité et vérifié son adresse.
+
+> **Témoin**
+> J’ai bloqué la diffusion du documentaire. Toute l’équipe a passé deux nuits
+> au montage. Si j’en parle, je risque de perdre mon seul client.
+>
+> **Site**
+> En l’état, j’estime l’intérêt pour Damien à **3/5**. Tu as pris une décision
+> difficile et tu risques encore de perdre ton client. Il manque le geste métier.
+>
+> Pendant ces deux nuits, qu’as-tu dû refaire que personne n’a remarqué à l’antenne ?
+>
+> **Répondre** ou **Passer et préparer le mail**.
+
+Si le témoin précise « J’ai repris chaque raccord son à la main.
+Personne ne l’a entendu », expliquer ce que cette scène apporte et
+passer à 5/5. Si le témoin passe, conserver 3/5. Dans les deux cas, proposer
+le brouillon modifiable avec « Ouvrir ma messagerie ». Garder les questions,
+l’estimation et les verdicts hors du courriel.
+
+**Barème d’essai à valider.** Une décision vécue vaut un point pour
+Charbon, un geste coûteux un point, son caractère invisible un point
+supplémentaire et le risque concret de témoigner deux points. Pour Fissure,
+compter un point pour l’épisode confirmé, deux pour la divergence argumentée
+et deux pour le coût de la position. Attendre la confirmation de l’épisode
+avant de chiffrer Fissure. Une réponse vide, un refus et le simple fait de
+répondre ne rapportent rien. Ne jamais pousser à révéler une identité pour
+obtenir une meilleure appréciation. Aucune note pour les recommandations
+par un tiers ou les prospects dans l’interface publique.
+
+L’estimation est une piste éditoriale simulée, sans promesse d’invitation.
+Garder les trois verdicts expliqués. Utiliser « Il y a un épisode » quand les
 critères sont réunis, « Il y a quelque chose à creuser » quand une inconnue
 peut changer l’angle, « On n’a pas encore trouvé l’angle » quand le récit ou
 la divergence manque. L’email direct reste disponible.
@@ -297,6 +335,7 @@ limites des simulations et les preuves expurgées.
 | Offre → Contact → email | Bon contexte, bonne référence, projet incomplet et contact gratuit maintenu |
 | Relecture et ouverture de la messagerie | Dernières corrections, accents, retours à la ligne, `&`, `+`, `#`, aucun destinataire ajouté, texte naturel sans score, lien bloqué et copie de secours |
 | Entretien court ou approfondi | Aucun doublon après réponse anticipée, refus ou correction, dernière relance justifiée, arrêt immédiat possible |
+| Relance à 3/5 | Rejouer la même scène avec précision décisive, réponse vague et passage immédiat au mail. Vérifier la justification, le score, le verdict et le contenu du brouillon |
 | Vérification → reprise | Succès, erreur, expiration, renvoi, ancien code refusé, changement d’adresse, panne et retour manuel |
 | Charbon et recommandation | Trois choix avant récit, identité connue de Damien, nom et voix conformes au choix dans le mail, changement sans perte du récit ni effet sur le verdict, aucun choix imposé par un tiers |
 | Fissure | Épisode connu, suggestion confirmée, absence de source et conviction sans coût |
