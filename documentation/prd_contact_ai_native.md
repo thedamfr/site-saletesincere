@@ -2,12 +2,12 @@
 
 ## Summary (30 secondes)
 
-Version 1.2 du 14 décembre 2026. **Plan validé pour préparer une simulation.**
+Version 1.3 du 14 décembre 2026. **Simulation à valider sur staging.**
 Une seule page `/contact` aide à préparer un projet commercial, un récit Charbon
 ou une proposition Fissure. Elle livre une première réponse utile avant toute
-vérification d’adresse. Le visiteur garde la main sur son courriel. La première
-livraison attendue est une prévisualisation rejouable à faire valider par Damien
-avant de brancher un modèle ou un envoi de code.
+vérification d’adresse. Le visiteur garde la main sur son courriel.
+La [prévisualisation rejouable](./adr/adr_0027_simulation_contact.md) permet
+de tester le rythme des échanges sans modèle ni envoi de code.
 
 ## Synthèse (3 minutes)
 
@@ -35,11 +35,11 @@ Si le visiteur veut poursuivre avec l’IA, afficher « Pour continuer, vérifie
 ton adresse e-mail ». Une seule vérification par entretien, sans compte.
 Préserver les réponses dans l’onglet.
 
-Viser deux relances utiles. **Ne jamais reposer une question déjà traitée**,
-même autrement formulée. Exploiter les réponses anticipées. Proposer une
-relance supplémentaire seulement si elle peut changer le conseil, le verdict
-ou le contenu utile du courriel. Passer directement au brouillon dès que
-les éléments suffisent. Le visiteur peut conclure à tout moment.
+**Ne jamais reposer une question déjà traitée**, même autrement formulée.
+Exploiter les réponses anticipées. Après trois réponses utiles, proposer de
+continuer si un point précis peut changer le conseil, le verdict ou le mail.
+Avec l’accord du visiteur, poursuivre tant qu’on apprend quelque chose.
+Conclure dès que l’échange n’apporte plus rien ou à la demande du visiteur.
 
 ### Décisions et limites
 
@@ -101,7 +101,8 @@ confidentiel vers un autre brouillon sans choix explicite.
 | Le visiteur répond | Montrer ce que la précision change ou laisse en suspens, puis actualiser le brouillon |
 | Le visiteur choisit de passer | Arrêter l’entretien immédiatement. Conserver l’avis et préparer le mail sans réponse supposée, code ni question supplémentaire |
 | Réponse ambiguë | Une clarification au plus, comptée parmi les relances, sur le point encore inconnu |
-| Deux relances ont déjà eu lieu | Proposer au plus une précision décisive et facultative, puis conclure |
+| Trois relances utiles et une question pertinente reste ouverte | Expliquer son intérêt et laisser choisir entre poursuivre et préparer le mail |
+| Le visiteur souhaite poursuivre | Une question à la fois, sans plafond arbitraire. Chaque réponse doit apporter une information nouvelle. Garder la sortie immédiate |
 | Information déjà fournie, inconnue déclarée, refus ou question passée | Écarter le sujet des relances, y compris sous une autre formulation |
 | Arrêt demandé ou aucune nouvelle information utile | Donner le brouillon avec les éléments disponibles |
 
@@ -325,16 +326,16 @@ la divergence manque. L’email direct reste disponible.
 
 ### 6. Golden Journeys à livrer
 
-Prévoir `npm run preview:contact`, `npm run test:e2e:contact` et
-`npm run test:qualification`. Ces commandes restent à créer dans le lot de
-simulation. Joindre à chaque PR les résultats de la révision testée, les
+La simulation dispose de `npm run preview:contact`, `npm run test:e2e:contact`
+et `npm run test:qualification`. La recette ci-dessous vise la fonctionnalité
+complète. Joindre à chaque PR les résultats de la révision testée, les
 limites des simulations et les preuves expurgées.
 
 | Golden Journey | Preuve attendue |
 | --- | --- |
 | Offre → Contact → email | Bon contexte, bonne référence, projet incomplet et contact gratuit maintenu |
 | Relecture et ouverture de la messagerie | Dernières corrections, accents, retours à la ligne, `&`, `+`, `#`, aucun destinataire ajouté, texte naturel sans score, lien bloqué et copie de secours |
-| Entretien court ou approfondi | Aucun doublon après réponse anticipée, refus ou correction, dernière relance justifiée, arrêt immédiat possible |
+| Entretien court ou approfondi | Aucun doublon après réponse anticipée, refus ou correction. Choix après trois réponses, quatrième relance sur les traces laissées dans l’équipe et cinquième sur le choix du photographe. Arrêt immédiat possible |
 | Relance à 3/5 | Rejouer la même scène avec précision décisive, réponse vague et passage immédiat au mail. Vérifier la justification, le score, le verdict et le contenu du brouillon |
 | Vérification → reprise | Succès, erreur, expiration, renvoi, ancien code refusé, changement d’adresse, panne et retour manuel |
 | Charbon et recommandation | Trois choix avant récit, identité connue de Damien, nom et voix conformes au choix dans le mail, changement sans perte du récit ni effet sur le verdict, aucun choix imposé par un tiers |

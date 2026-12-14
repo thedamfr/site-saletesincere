@@ -165,6 +165,7 @@ export async function buildApp({
   storageEnabled = process.env.DISABLE_STORAGE !== 'true',
   initializeStorage = storageEnabled,
   wallEnabled = process.env.DISABLE_WALL !== 'true',
+  contactPreview = process.env.CONTACT_PREVIEW === 'true',
   databaseAdapterFactory = createPostgresAdapter,
   databaseUrl: databaseUrlOverride,
   databaseConfigured: databaseConfiguredOverride,
@@ -427,10 +428,35 @@ await app.register(fastifyView, {
   root: path.join(__dirname, "server/views")
 });
 
+// Both OVH environments run with NODE_ENV=production. A request header
+// alone must never enable the staging simulation on the public deployment.
+const stagingContact = process.env.SALENEWS_PUBLIC_BASEURL === 'https://staging.saletesincere.fr';
+const localContact = !isProduction && contactPreview === true;
+const contactAssets = new Set(['contact-preview.css', 'contact-preview.js', 'contact-qualification.js']);
+
+function canPreviewContact(request) {
+  if (stagingContact) return request.hostname === 'staging.saletesincere.fr';
+  return localContact && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.ip)
+    && /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(request.host);
+}
+
+if (stagingContact || localContact) {
+  app.get('/contact', { logLevel: 'silent', config: { rateLimit: pageLimiter } }, async (request, reply) => {
+    if (!canPreviewContact(request)) return reply.callNotFound();
+    return reply.headers({
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex, nofollow, noarchive',
+      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+    }).view('contact.hbs');
+  });
+}
+
 // Static files (CSS, JS, images)
 app.register(fastifyStatic, {
   root: path.join(__dirname, "public"),
-  prefix: "/"
+  prefix: "/",
+  allowedPath: (pathname, _root, request) =>
+    !contactAssets.has(path.basename(pathname)) || canPreviewContact(request)
 });
 
 // Audio files (only in development - in production they're served from S3)

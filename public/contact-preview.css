@@ -1,0 +1,501 @@
+:root {
+  color-scheme: light dark;
+  background: light-dark(#f2f0e9, #151517);
+}
+body {
+  margin: 0;
+}
+#ss-contact button,
+#ss-contact select,
+#ss-contact summary {
+  cursor: pointer;
+}
+#ss-contact [hidden] {
+  display: none;
+}
+#ss-contact :focus-visible {
+  outline: 3px solid light-dark(#835700, #ffdb54);
+  outline-offset: 2px;
+}
+#ss-contact summary {
+  display: list-item;
+}
+#ss-contact {
+  max-width: min(calc(100% - 16px), 1120px);
+  margin: clamp(8px, 1.5vw, 20px) auto;
+  --paper: light-dark(#fffdf8, #1d1e20);
+  --ink: light-dark(#1a1b1d, #faf8f3);
+  --ash: light-dark(#605f5a, #c3c0bc);
+  --grey: light-dark(#f2f0e9, #28292c);
+  --line: light-dark(#d5d2c8, #4d4d50);
+  --mark: light-dark(#ffdb54, #f5c74d);
+  --accent-ink: light-dark(#1b1c21, #15151a);
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    15px/1.45 Arial,
+    sans-serif;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  text-align: left;
+}
+#ss-contact * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+#ss-contact :is(h1, h2, h3, p, ul) {
+  margin: 0;
+  color: inherit;
+}
+#ss-contact button,
+#ss-contact select,
+#ss-contact input,
+#ss-contact textarea {
+  font: inherit;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  max-width: 100%;
+  padding: 10px 12px;
+}
+#ss-contact button {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  min-height: 40px;
+  text-align: left;
+  white-space: normal;
+}
+#ss-contact button:hover {
+  border-color: var(--ink);
+}
+#ss-contact button.privacy-choice {
+  display: grid;
+  gap: 4px;
+  padding: 15px 16px;
+}
+#ss-contact button.privacy-choice b {
+  font-size: 17px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+#ss-contact button.privacy-choice span {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ash);
+}
+#ss-contact button.privacy-choice:hover,
+#ss-contact button.privacy-choice:focus-visible {
+  background: var(--grey);
+  box-shadow: inset 4px 0 var(--mark);
+}
+#ss-contact #ss-privacy {
+  width: 100%;
+  font-size: 14px;
+  padding-inline: 5px;
+}
+#ss-contact .fact b {
+  flex-shrink: 0;
+  max-width: 50%;
+}
+#ss-contact .bar #ss-case {
+  text-overflow: ellipsis;
+}
+#ss-contact a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+#ss-contact a.action,
+#ss-contact button.action {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  padding: 11px 16px;
+}
+#ss-contact a.action {
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 650;
+  border-radius: 8px;
+  min-height: 44px;
+  text-decoration: none;
+}
+#ss-contact a.action:hover {
+  text-decoration: underline;
+}
+#ss-contact #ss-copy-status {
+  font-size: 13px;
+}
+#ss-contact #ss-text {
+  field-sizing: content;
+  min-height: 80px;
+}
+#ss-contact button.link {
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 8px 0;
+  font-weight: 400;
+}
+#ss-contact .notice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 22px 16px 24px;
+  border-bottom: 1px solid var(--line);
+}
+#ss-contact .bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px;
+  align-items: center;
+  background: var(--grey);
+  border-bottom: 1px solid var(--line);
+}
+#ss-contact .bar select {
+  flex: 1 1 235px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#ss-contact .tag,
+#ss-contact .eyebrow {
+  font:
+    700 11px/1.35 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+#ss-contact .tag {
+  background: var(--mark);
+  color: var(--accent-ink);
+  padding: 4px 7px;
+  border-radius: 4px;
+}
+#ss-contact .columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(270px, 1fr);
+}
+#ss-contact main,
+#ss-contact aside {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#ss-contact aside {
+  background: var(--grey);
+  border-left: 1px solid var(--line);
+  font-size: 14px;
+  gap: 14px;
+}
+#ss-contact h1 {
+  font-weight: 800;
+  font-size: clamp(26px, 3.8vw, 40px);
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+#ss-contact h2 {
+  font-weight: 750;
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+#ss-contact h3 {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+#ss-contact .hint,
+#ss-contact small {
+  color: var(--ash);
+  font-size: 13px;
+}
+#ss-contact .stack {
+  display: grid;
+  gap: 8px;
+}
+#ss-contact .row {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+#ss-contact .pair {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#ss-contact .response {
+  background: var(--grey);
+  padding: 13px 15px;
+  border-radius: 10px;
+}
+#ss-contact .signal {
+  border-left: 4px solid var(--mark);
+  padding-left: 12px;
+  display: grid;
+  gap: 5px;
+}
+#ss-contact .rule {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+#ss-contact .options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#ss-contact .options button {
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 35px;
+}
+#ss-contact textarea,
+#ss-contact input:not([type='checkbox']) {
+  width: 100%;
+  resize: vertical;
+  font-size: 16px;
+  line-height: 1.35;
+}
+#ss-contact label:has(input[type='checkbox']) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 34px;
+}
+#ss-contact input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--ink);
+}
+#ss-contact .number {
+  font:
+    700 17px/1.2 ui-monospace,
+    monospace;
+  letter-spacing: -0.04em;
+}
+#ss-contact .fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  align-items: baseline;
+}
+#ss-contact .fact span:last-child {
+  text-align: right;
+}
+#ss-contact .fact b {
+  font-weight: 600;
+}
+#ss-contact details {
+  font-size: 13px;
+}
+#ss-contact summary {
+  font-weight: 600;
+  line-height: 1.45;
+  padding: 4px 0;
+}
+#ss-contact .issue {
+  color: light-dark(#9e261a, #f99e8d);
+  font-weight: 600;
+}
+#ss-contact .mail {
+  font-size: 13px;
+  letter-spacing: 0.01em;
+}
+#ss-contact .conversation-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#ss-contact .conversation-top label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  font-size: 12px;
+  color: var(--ash);
+}
+#ss-contact .conversation-top label b {
+  display: none;
+}
+#ss-contact .conversation-top #ss-privacy {
+  font-size: 13px;
+  padding: 5px;
+  width: auto;
+  max-width: 100%;
+  field-sizing: content;
+}
+#ss-contact .sent {
+  align-self: flex-end;
+  background: var(--grey);
+  border-radius: 16px 16px 2px 16px;
+  max-width: 91%;
+  padding: 12px 16px;
+  display: grid;
+  gap: 5px;
+}
+#ss-contact .sent p {
+  white-space: pre-line;
+}
+#ss-contact .sent .eyebrow,
+#ss-contact .interest .eyebrow,
+#ss-contact .quick .eyebrow {
+  color: var(--ash);
+}
+#ss-contact .interest {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#ss-contact .interest .stack {
+  gap: 4px;
+}
+#ss-contact .interest h3 {
+  font-size: 19px;
+}
+#ss-contact .meter {
+  display: grid;
+  gap: 6px;
+  min-width: 82px;
+}
+#ss-contact .meter b {
+  font-size: 39px;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-weight: 800;
+}
+#ss-contact .meter span {
+  font-size: 24px;
+  color: var(--ash);
+}
+#ss-contact .meter div {
+  display: flex;
+  gap: 3px;
+}
+#ss-contact .meter i {
+  height: 6px;
+  border-radius: 2px;
+  flex: 1;
+  background: var(--line);
+}
+#ss-contact .meter .earned {
+  background: var(--mark);
+}
+#ss-contact .feedback {
+  margin-top: -4px;
+}
+#ss-contact .interview {
+  border-left: 4px solid var(--mark);
+  padding: 3px 0 3px 15px;
+  display: grid;
+  gap: 7px;
+}
+#ss-contact .interview h2 {
+  font-size: clamp(20px, 2.4vw, 25px);
+  text-wrap: pretty;
+  letter-spacing: -0.03em;
+}
+#ss-contact .quick {
+  display: grid;
+  gap: 7px;
+}
+#ss-contact .quick button {
+  font-weight: 400;
+  border-radius: 12px;
+  width: fit-content;
+  padding: 8px 12px;
+  min-height: 34px;
+}
+#ss-contact button.skip {
+  border-color: var(--ink);
+  padding: 11px 16px;
+}
+#ss-contact button.skip:hover,
+#ss-contact .quick button:hover {
+  background: var(--grey);
+}
+#ss-contact main:has(.interview) {
+  gap: 13px;
+}
+#ss-contact main:has(.interview) #ss-text {
+  min-height: 62px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #ss-contact .sent,
+  #ss-contact .interest,
+  #ss-contact .interview {
+    animation: ss-next 0.18s ease-out both;
+  }
+  #ss-contact .interview {
+    animation-delay: 0.09s;
+  }
+}
+@keyframes ss-next {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 500px) {
+  #ss-contact .interest {
+    gap: 12px;
+  }
+  #ss-contact .meter {
+    min-width: 62px;
+  }
+  #ss-contact .sent {
+    max-width: 96%;
+  }
+  #ss-contact .conversation-top label {
+    flex-shrink: 1;
+  }
+  #ss-contact .conversation-top #ss-privacy {
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  #ss-contact .columns {
+    grid-template-columns: 1fr;
+  }
+  #ss-contact aside {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  #ss-contact main,
+  #ss-contact aside,
+  #ss-contact .notice,
+  #ss-contact .bar {
+    padding: 16px;
+  }
+  #ss-contact .bar select {
+    flex-basis: 100%;
+  }
+  #ss-contact .bar label {
+    width: 100%;
+  }
+}
+@media (pointer: coarse) {
+  #ss-contact button,
+  #ss-contact .options button,
+  #ss-contact label:has(input[type='checkbox']) {
+    min-height: 44px;
+  }
+}

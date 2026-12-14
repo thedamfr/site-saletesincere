@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Contact en simulation | Saleté Sincère</title>
+  <link rel="icon" href="/images/logo-noname-web.svg">
+  <link rel="stylesheet" href="/site-header.css?v=1">
+  <link rel="stylesheet" href="/site-footer.css?v=1">
+  <link rel="stylesheet" href="/contact-preview.css">
+  <script type="module" src="/contact-preview.js"></script>
+</head>
+<body>
+  {{> header}}
+  <div id="ss-contact" data-contact-preview>
+    <div class="notice">
+      <b>Contact</b>
+      <span class="tag">Simulation</span>
+      <span class="hint">Utilise des exemples fictifs. L’ouverture de ta messagerie est réelle.</span>
+    </div>
+    <div class="bar" hidden>
+      <label class="eyebrow" for="ss-case">Scénario</label>
+      <select id="ss-case"></select>
+      <button type="button" data-do="replay">Rejouer du début</button>
+    </div>
+    <div class="columns">
+      <main aria-live="polite">
+        <h1>Écrire à Damien</h1>
+        <p>Pour un projet ou une proposition pour Charbon &amp; Wafer, écris directement à Damien.</p>
+        <!--email_off-->
+        <a href="mailto:damien@saletesincere.fr?subject=Premier%20contact">damien@saletesincere.fr</a>
+        <!--/email_off-->
+      </main>
+      <aside aria-label="Explication des décisions" aria-live="polite"></aside>
+    </div>
+  </div>
+  {{> footer}}
+</body>
+</html>
