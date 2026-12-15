@@ -1,6 +1,6 @@
-import { interview, mailto, privacy, proposal, recipient } from './contact-qualification.js?v=4'
+import { interview, mailto, privacy, proposal, recipient } from './contact-qualification.js?v=5'
 import { availability, askLocal, guard } from './contact-model.js?v=2'
-import { episodes, suggestEpisodes } from './contact-editorial.js'
+import { episodes, suggestEpisodes } from './contact-editorial.js?v=2'
 const root = document.querySelector('[data-contact]')
 const panel = document.getElementById('dialogue')
 const verification = root.dataset.verification === 'enabled'

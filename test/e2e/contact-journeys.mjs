@@ -74,6 +74,24 @@ export const journeys = [
     ],
   },
   {
+    name: 'Fissure · les datacentres dans l’espace, de la suggestion au désaccord',
+    path: 'fissure',
+    episode: 'orbit',
+    title: /Les Datacentres dans l'espace/,
+    turns: [
+      {
+        text: "Les Datacentre dans l'espace c'est une bonne idée",
+        interest: 1,
+        question: /conclusion|désaccord/i,
+      },
+      {
+        text: 'Le refroidissement ne pose aucun problème.',
+        interest: 3,
+        question: /coût/i,
+      },
+    ],
+  },
+  {
     name: 'Fissure · une piste sur les satellites reste facultative',
     path: 'fissure',
     episode: 'orbit',

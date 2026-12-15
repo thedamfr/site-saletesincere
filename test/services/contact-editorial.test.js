@@ -24,6 +24,30 @@ test('Le titre ou le lien retrouve la bonne écoute, même avec des apostrophes 
   }
 })
 
+test('Fissure retrouve le Wafer sur les datacentres dans l’espace, sans confondre espace et capacité', () => {
+  for (const opinion of [
+    "Les Datacentre dans l'espace c'est une bonne idée",
+    'Je défends les datacentres dans l’espace.',
+    'Un data center dans l’espace, pourquoi pas ?',
+    'Des datacenters dans l’espace, des coûts réduits.',
+    'Un data-centre dans l’espace serait moins polluant.',
+    'Je crois aux DATA CENTERS dans l’ESPACE.',
+    'Le centre de données dans l’espace est une bonne idée.',
+    'Je défends les serveurs dans l’espace.',
+  ])
+    assert.equal(suggestEpisodes(opinion)[0]?.id, 'orbit', opinion)
+
+  for (const topic of [
+    'Un datacentre près de chez moi',
+    'Installer un data centre dans l’espace disponible au sous-sol',
+    'Des datacentres dans l’espace public',
+    'Les serveurs dans l’espace de stockage',
+    'Des data centers dans l’espace disque restant',
+    'Il manque de l’espace dans le centre de données',
+  ])
+    assert.deepEqual(suggestEpisodes(topic), [], topic)
+})
+
 test('Une opinion libre donne la priorité aux indices distinctifs dans le récit', () => {
   for (const [text, id] of [
     ['La DETTE technique vient du code, même avec une bonne coordination.', 'debt'],
