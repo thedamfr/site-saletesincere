@@ -85,7 +85,7 @@ const topics = {
     'starlink',
     'satellites',
     'vide spatial',
-    /\b(?:data ?cent(?:er|re)s?|centres? de donnees|serveurs?) dans l espace\b(?! (?:disponible|libre|public|de|du|des|restant|prevu|reserve)\b)/,
+    /\b(?:data ?cent(?:er|re)s?|centres? de donnees|serveurs?) dans l espace\b(?! (?:disponible|libre|public|disque|de stockage|de travail|restant|prevu|reserve)\b)/,
   ],
   tokens: [
     'tokens',

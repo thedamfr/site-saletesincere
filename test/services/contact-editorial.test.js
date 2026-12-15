@@ -29,6 +29,7 @@ test('Fissure retrouve le Wafer sur les datacentres dans l’espace, sans confon
     "Les Datacentre dans l'espace c'est une bonne idée",
     'Je défends les datacentres dans l’espace.',
     'Un data center dans l’espace, pourquoi pas ?',
+    'Des datacenters dans l’espace, des coûts réduits.',
     'Un data-centre dans l’espace serait moins polluant.',
     'Je crois aux DATA CENTERS dans l’ESPACE.',
     'Le centre de données dans l’espace est une bonne idée.',
@@ -41,6 +42,7 @@ test('Fissure retrouve le Wafer sur les datacentres dans l’espace, sans confon
     'Installer un data centre dans l’espace disponible au sous-sol',
     'Des datacentres dans l’espace public',
     'Les serveurs dans l’espace de stockage',
+    'Des data centers dans l’espace disque restant',
     'Il manque de l’espace dans le centre de données',
   ])
     assert.deepEqual(suggestEpisodes(topic), [], topic)
