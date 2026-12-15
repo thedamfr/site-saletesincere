@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "preview:contact": "node scripts/preview-contact.mjs",
+    "test:qualification": "node --test test/services/contact-*.test.js test/routes/contact-*.test.js",
+    "test:e2e:contact": "node --test test/e2e/contact.test.mjs",
     "dev": "nodemon --watch . --ext js,pug,css server.js",
     "dev:css": "postcss ./style.css -o ./public/style.css --watch",
     "build": "npm run build:css && npm run build:views",

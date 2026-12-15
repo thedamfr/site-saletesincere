@@ -542,6 +542,21 @@
             
             </section>
         </div>
+      {{#if contactEnabled}}
+      <section class="landing-section" aria-labelledby="podcast-pitch-title">
+        <h2 id="podcast-pitch-title">Tu veux passer au micro ?</h2>
+        <div class="landing-contact-links">
+          <a href="/contact#charbon">Raconter les coulisses de mon travail dans Charbon</a>
+          <a href="/contact#fissure">Défendre mon point de vue dans Fissure</a>
+          <a href="/contact#recommandation">Recommander quelqu’un</a>
+        </div>
+        <div class="landing-contact-links">
+          <span>Guides pour ton assistant IA</span>
+          <a href="/skills/propose-charbon/SKILL.md">Préparer Charbon</a>
+          <a href="/skills/propose-fissure/SKILL.md">Préparer Fissure</a>
+        </div>
+      </section>
+      {{/if}}
       <p class="podcast-production-credit">Charbon &amp; Wafer · Une production Saleté Sincère</p>
     </main>
     {{> footer}}

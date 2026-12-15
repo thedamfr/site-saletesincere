@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright'
+import { disableContactMetrics } from '../../scripts/lib/contact-e2e.mjs'
 
 // Local runs remain isolated. Remote runs are explicit and restricted to fixed
 // public hosts, with read-only browser requests. Never read the local .env.
@@ -64,6 +65,7 @@ test('Golden Journeys — photographie', { timeout: remote ? 180_000 : 120_000 }
     })
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
     if (remote) {
+      await disableContactMetrics(context)
       await context.route('**/*', route => {
         if (['GET', 'HEAD'].includes(route.request().method()) && !new URL(route.request().url()).pathname.startsWith('/podcast')) return route.continue()
         errors.push(`Potentially stateful browser request blocked: ${route.request().method()} ${new URL(route.request().url()).pathname}`)

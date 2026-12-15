@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright'
 import { runHeaderGoldenJourneys } from './lib/header-e2e.mjs'
 import { runFooterGoldenJourneys } from './lib/footer-e2e.mjs'
+import { contactDestination, disableContactMetrics } from './lib/contact-e2e.mjs'
 
 // Never load a developer's credentials or production database configuration.
 process.env.DOTENV_CONFIG_PATH = '/dev/null'
@@ -64,6 +65,8 @@ try {
     executablePath: process.env.E2E_BROWSER_EXECUTABLE || undefined })
   browserVersion = browser.version()
   const context = await browser.newContext({ acceptDownloads: true })
+  await disableContactMetrics(context)
+  const contactHref = await contactDestination(context, base, base === local)
   const page = await context.newPage()
   await page.goto(base)
   await page.getByRole('link', { name: 'À propos', exact: true }).first().click()
@@ -156,8 +159,8 @@ try {
   console.log('Golden Journey — lecture sans JavaScript, mobile, redirection canonique et découverte robots/sitemap : OK')
   outcomes.push('Golden Journey — auteur sans JavaScript, responsive, redirection canonique, robots et sitemap : OK')
   await noJs.close()
-  await runHeaderGoldenJourneys(browser, { base, output, localTarget: base === local, outcomes, results: headerResults })
-  await runFooterGoldenJourneys(browser, { base, output, localTarget: base === local, outcomes, results: footerResults })
+  await runHeaderGoldenJourneys(browser, { base, output, localTarget: base === local, contactHref, outcomes, results: headerResults })
+  await runFooterGoldenJourneys(browser, { base, output, localTarget: base === local, contactHref, outcomes, results: footerResults })
   for (const outcome of outcomes.slice(2)) console.log(outcome)
 } catch (error) {
   failure = { name: error.name, message: error.message }

@@ -15,4 +15,5 @@ uploads
 npm-debug.log*
 
 !content/*.md
+!public/skills/*/SKILL.md
 server/generated

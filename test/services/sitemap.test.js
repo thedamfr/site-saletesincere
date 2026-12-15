@@ -46,3 +46,10 @@ test('cold upstream errors have a bounded retry and do not publish an empty succ
   assert.match(await get(), /damien-cavailles/)
   assert.equal(calls, 2)
 })
+
+test('contact is advertised to search engines only on the enabled public site',async()=>{
+ for(const publicContact of [true,false]){
+  const xml=await createSitemap({publicContact,fetchEpisodes:async()=>[]})()
+  assert.equal(xml.includes('/contact</loc>'),publicContact)
+ }
+})

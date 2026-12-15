@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict'
 import path from 'node:path'
+import { assertContact, disableContactMetrics } from './contact-e2e.mjs'
 
 const routes = ['/', '/photographie', '/podcast', '/damien-cavailles', '/laboratoire-du-geste', '/newsletter', '/newsletter/confirmed', '/offre-production-podcast/', '/carbone']
 const widths = [320, 390, 768, 1440]
-const expectedLinks = [
+const footerLinks = contactHref => [
   { text: 'Accueil', href: '/' },
   { text: 'Photographie', href: '/photographie' },
   { text: 'Podcast', href: '/podcast' },
   { text: 'À propos', href: '/damien-cavailles' },
   { text: 'Laboratoire du geste', href: '/laboratoire-du-geste' },
   { text: 'Bilan carbone', href: '/carbone' },
-  { text: 'Contact', href: '/#contact' },
+  { text: 'Contact', href: contactHref },
   { text: "Besoin d'un producteur sur mon podcast ?", href: '/offre-production-podcast/' }
 ]
 
@@ -20,7 +21,7 @@ async function visit(page, base, route) {
   assert.equal(new URL(page.url()).pathname, route)
 }
 
-async function readFooter(page) {
+async function readFooter(page, expectedLinks) {
   const footer = page.getByRole('contentinfo')
   assert.equal(await footer.count(), 1, 'Every page must expose one contentinfo landmark')
   await footer.scrollIntoViewIfNeeded()
@@ -61,14 +62,6 @@ async function readFooter(page) {
   })
 }
 
-async function assertContact(page, base) {
-  assert.equal(page.url(), base + '/#contact')
-  assert.equal(await page.locator('#contact').evaluate(element => {
-    const bounds = element.getBoundingClientRect()
-    return bounds.bottom > 0 && bounds.top < innerHeight
-  }), true, 'The footer Contact link must reach the visible contact section')
-}
-
 async function assertNoStorage(context, page) {
   assert.deepEqual(await context.cookies(), [], 'Footer navigation must not require cookies')
   assert.deepEqual(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length })),
@@ -86,10 +79,12 @@ async function preventWrites(context, writes) {
   })
 }
 
-export async function runFooterGoldenJourneys(browser, { base, output, localTarget, outcomes, results = {} }) {
+export async function runFooterGoldenJourneys(browser, { base, output, localTarget, contactHref, outcomes, results = {} }) {
+  const expectedLinks = footerLinks(contactHref)
   const measurements = [], screenshots = [], writes = []
   Object.assign(results, { routes, widths, measurements, screenshots, writes })
   const context = await browser.newContext({ viewport: { width: 390, height: 900 } })
+  await disableContactMetrics(context)
   await preventWrites(context, writes)
   try {
     const page = await context.newPage()
@@ -100,7 +95,7 @@ export async function runFooterGoldenJourneys(browser, { base, output, localTarg
       await visit(page, base, route)
       for (const width of widths) {
         await page.setViewportSize({ width, height: 900 })
-        const actual = await readFooter(page)
+        const actual = await readFooter(page, expectedLinks)
         assert.equal(actual.fits, true, `Footer must fit horizontally at ${width}px on ${route}`)
         assert.equal(actual.outsideMain, true, `Footer must sit outside page content containers on ${route}`)
         assert.ok(actual.logo.width > 0 && actual.logo.height > 0, 'The footer logo must load')
@@ -117,7 +112,7 @@ export async function runFooterGoldenJourneys(browser, { base, output, localTarg
     await page.setViewportSize({ width: 390, height: 900 })
     if (localTarget) {
       await visit(page, base, '/podcast/3/2')
-      assert.deepEqual(await readFooter(page), references.get(390), 'An episode must retain the same footer')
+      assert.deepEqual(await readFooter(page, expectedLinks), references.get(390), 'An episode must retain the same footer')
     }
     outcomes.push(`Golden Journey — même footer sur ${routes.length} pages publiques à 320/390/768/1440 px, contenu, styles et géométrie relative : OK`)
 
@@ -126,7 +121,7 @@ export async function runFooterGoldenJourneys(browser, { base, output, localTarg
       const { text, href } = expectedLinks[index]
       await page.getByRole('contentinfo').getByRole('navigation').getByRole('link', { name: text, exact: true }).click()
       await page.waitForURL(base + href)
-      if (href === '/#contact') await assertContact(page, base)
+      if (href === contactHref) await assertContact(page, base, contactHref)
       else await page.locator('main h1').waitFor()
     }
     await page.getByRole('contentinfo').getByRole('link', { name: 'Accueil Saleté Sincère', exact: true }).click()
@@ -148,8 +143,7 @@ export async function runFooterGoldenJourneys(browser, { base, output, localTarg
     }
     await footer.getByRole('navigation').getByRole('link', { name: 'Contact', exact: true }).focus()
     await page.keyboard.press('Enter')
-    await page.waitForURL(base + '/#contact')
-    await assertContact(page, base)
+    await assertContact(page, base, contactHref)
     await assertNoStorage(context, page)
     outcomes.push('Golden Journey — liens réels du footer, retour accueil, ordre clavier, focus visible et activation de Contact ; email vérifié sans envoi : OK')
   } finally {
@@ -162,13 +156,12 @@ export async function runFooterGoldenJourneys(browser, { base, output, localTarg
     const page = await noJs.newPage()
     for (const route of routes) {
       await visit(page, base, route)
-      const before = await readFooter(page)
+      const before = await readFooter(page, expectedLinks)
       assert.equal((await page.reload()).status(), 200)
-      assert.deepEqual(await readFooter(page), before, `Footer must survive reload without JavaScript on ${route}`)
+      assert.deepEqual(await readFooter(page, expectedLinks), before, `Footer must survive reload without JavaScript on ${route}`)
     }
     await page.getByRole('contentinfo').getByRole('link', { name: 'Contact', exact: true }).click()
-    await page.waitForURL(base + '/#contact')
-    await assertContact(page, base)
+    await assertContact(page, base, contactHref)
     await page.getByRole('contentinfo').getByRole('link', { name: expectedLinks[6].text, exact: true }).click()
     await page.waitForURL(base + expectedLinks[6].href)
     await page.locator('main h1').waitFor()

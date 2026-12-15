@@ -17,6 +17,10 @@ subsiste, mais le mur vocal et ses uploads sont désactivés sur la production O
 
 ## ✨ Fonctionnalités
 
+- **Contact** sur `/contact` pour les projets, Charbon et Fissure. [Configuration et recette](documentation/adr/adr_0028_contact_local.md).
+  `npm run preview:contact`, `npm run test:qualification` et `npm run test:e2e:contact`.
+  La poursuite avec IA demande une vérification par email configurée séparément.
+
 - **Production de podcast** : Offre éditoriale sur `/offre-production-podcast/`,
   accessible depuis les footers, avec [guide et Golden Journeys](documentation/production-podcast.md).
 - **📷 Photographie** : Offre et références événementielles sur `/photographie`,

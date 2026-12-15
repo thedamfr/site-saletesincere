@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict'
 import path from 'node:path'
+import { assertContact, disableContactMetrics } from './contact-e2e.mjs'
 
 const routes = ['/', '/photographie', '/podcast', '/damien-cavailles', '/laboratoire-du-geste', '/newsletter', '/newsletter/confirmed']
 const widths = [320, 390, 768, 1440]
-const expectedLinks = [
+const expectedLinks = contactHref => [
   { text: 'Photographie', href: '/photographie' },
   { text: 'Podcast', href: '/podcast' },
   { text: 'À propos', href: '/damien-cavailles' },
-  { text: 'Contact', href: '/#contact' }
+  { text: 'Contact', href: contactHref }
 ]
 
-async function readHeader(page) {
+async function readHeader(page, contactHref) {
   await page.locator('.site-logo img').evaluate(async image => {
     await image.decode()
     await document.fonts.ready
@@ -19,7 +20,7 @@ async function readHeader(page) {
     .getByRole('link').evaluateAll(elements => elements.map(element => ({
       text: element.textContent.trim(), href: element.getAttribute('href')
     })))
-  assert.deepEqual(links, expectedLinks)
+  assert.deepEqual(links, expectedLinks(contactHref))
   assert.equal(await page.locator('.site-header').getByRole('link', { name: 'Accueil Saleté Sincère', exact: true }).getAttribute('href'), '/')
   return page.locator('.site-header').evaluate(header => {
     const bounds = element => {
@@ -55,16 +56,6 @@ async function visit(page, base, route) {
   assert.equal(new URL(page.url()).pathname, route)
 }
 
-async function assertContact(page, base) {
-  assert.equal(new URL(page.url()).origin, new URL(base).origin)
-  assert.equal(new URL(page.url()).pathname, '/')
-  assert.equal(new URL(page.url()).hash, '#contact')
-  assert.equal(await page.locator('#contact').evaluate(element => {
-    const rectangle = element.getBoundingClientRect()
-    return rectangle.bottom > 0 && rectangle.top < innerHeight
-  }), true, 'Contact must bring the visitor to the contact section')
-}
-
 async function assertNoStorage(context, page) {
   assert.deepEqual(await context.cookies(), [], 'Header navigation must not require cookies')
   assert.deepEqual(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length })),
@@ -83,12 +74,13 @@ function preventWrites(context, writes) {
   })
 }
 
-export async function runHeaderGoldenJourneys(browser, { base, output, localTarget, outcomes, results = {} }) {
+export async function runHeaderGoldenJourneys(browser, { base, output, localTarget, contactHref, outcomes, results = {} }) {
   const measurements = []
   const screenshots = []
   const writes = []
   Object.assign(results, { routes, widths, measurements, screenshots, writes })
   const context = await browser.newContext({ viewport: { width: 390, height: 900 } })
+  await disableContactMetrics(context)
   await preventWrites(context, writes)
   try {
     const page = await context.newPage()
@@ -97,7 +89,7 @@ export async function runHeaderGoldenJourneys(browser, { base, output, localTarg
       let reference
       for (const route of routes) {
         await visit(page, base, route)
-        const actual = await readHeader(page)
+        const actual = await readHeader(page, contactHref)
         assert.equal(actual.fits, true, `The entire header must fit at ${width}px on ${route}`)
         assert.ok(actual.logo.width > 0 && actual.logo.height > 0, 'The real logo must load')
         if (!reference) reference = actual
@@ -128,8 +120,7 @@ export async function runHeaderGoldenJourneys(browser, { base, output, localTarg
       assert.equal(await page.locator('h1').innerText(), 'Damien Cavaillès')
       assert.equal(await page.locator('.site-navigation a[aria-current="page"]').getAttribute('href'), '/damien-cavailles')
       await page.getByRole('navigation', { name: 'Navigation principale', exact: true }).getByRole('link', { name: 'Contact', exact: true }).click()
-      await page.waitForURL(base + '/#contact')
-      await assertContact(page, base)
+      await assertContact(page, base, contactHref)
     }
     if (localTarget) {
       await visit(page, base, '/podcast/3/2')
@@ -144,7 +135,7 @@ export async function runHeaderGoldenJourneys(browser, { base, output, localTarg
     await visit(page, base, '/')
     await page.keyboard.press('Tab')
     assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#contenu')
-    for (const href of ['/', '/photographie', '/podcast', '/damien-cavailles', '/#contact']) {
+    for (const href of ['/', '/photographie', '/podcast', '/damien-cavailles', contactHref]) {
       await page.keyboard.press('Tab')
       const focused = await page.evaluate(() => {
         const element = document.activeElement
@@ -155,7 +146,7 @@ export async function runHeaderGoldenJourneys(browser, { base, output, localTarg
       assert.deepEqual(focused, { href, inHeader: true, visible: true }, `Keyboard focus must identify ${href}`)
     }
     await page.keyboard.press('Enter')
-    await assertContact(page, base)
+    await assertContact(page, base, contactHref)
     outcomes.push('Golden Journey — lien d’évitement puis logo et navigation au clavier, focus visible et activation de Contact : OK')
   } finally {
     await context.close()
@@ -167,16 +158,15 @@ export async function runHeaderGoldenJourneys(browser, { base, output, localTarg
     const page = await noJs.newPage()
     for (const route of routes) {
       await visit(page, base, route)
-      const before = await readHeader(page)
+      const before = await readHeader(page, contactHref)
       const response = await page.reload()
       assert.equal(response.status(), 200)
-      assert.deepEqual(await readHeader(page), before, `Header must survive reload without JavaScript on ${route}`)
+      assert.deepEqual(await readHeader(page, contactHref), before, `Header must survive reload without JavaScript on ${route}`)
       await page.getByRole('navigation', { name: 'Navigation principale', exact: true }).getByRole('link', { name: 'À propos', exact: true }).click()
       await page.waitForURL(base + '/damien-cavailles')
       assert.equal(await page.locator('h1').innerText(), 'Damien Cavaillès')
       await page.getByRole('navigation', { name: 'Navigation principale', exact: true }).getByRole('link', { name: 'Contact', exact: true }).click()
-      await page.waitForURL(base + '/#contact')
-      await assertContact(page, base)
+      await assertContact(page, base, contactHref)
     }
     await assertNoStorage(noJs, page)
     assert.deepEqual(writes, [], 'No newsletter subscription or other mutation may be attempted')

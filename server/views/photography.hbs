@@ -44,6 +44,9 @@
             <p>Des événements, des équipes, des histoires qui se rencontrent. Un regard de reportage, au plus près de ce qui se passe.</p>
             <div class="photo-intro-actions">
               <a class="photo-cta" href="mailto:damien@saletesincere.fr">Parlons de votre événement ↗</a>
+              {{#if contactEnabled}}
+              <a class="photo-text-link" href="/contact#photographie" data-contact-offer="photographie">Préparer ma demande de reportage</a>
+              {{/if}}
               <a class="photo-text-link" href="#photo-reports">Découvrir les reportages ↓</a>
             </div>
           </div>
@@ -242,10 +245,17 @@
           <span class="photo-eyebrow">Événements &amp; reportage corporate</span>
           <h2>Qu’est-ce qui se prépare<br>chez vous ?</h2>
           <p>Un événement à couvrir, une équipe ou un métier à raconter. Parlons du contexte et des images dont vous avez besoin.</p>
+          {{#if contactEnabled}}
+          <p><a class="photo-text-link" href="/contact#photographie" data-contact-offer="photographie">Décrire mon événement</a></p>
+          <p><a class="photo-text-link" href="/skills/qualify-project/SKILL.md">Guide pour votre assistant IA</a></p>
+          {{/if}}
         </div>
         <a class="photo-cta" href="mailto:damien@saletesincere.fr">Écrire à Damien ↗</a>
       </section>
     </main>
     {{> footer}}
+    {{#if contactEnabled}}
+    <script defer src="/contact-metrics.js"></script>
+    {{/if}}
 </body>
 </html>

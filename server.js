@@ -16,6 +16,8 @@ import { validateAudio, audioValidationMiddleware } from "./server/validators/au
 import { setupSecurityHeaders, setupErrorHandler } from "./server/middleware/security.js";
 import newsletterRoutes from "./server/newsletter/routes.js";
 import { registerCarbonPage } from './server/routes/carbon.js';
+import { registerContactMetrics } from "./server/services/contactMetrics.js";
+import { contactVerificationAvailable, registerContactVerification } from "./server/services/contactVerification.js";
 import { registerAuthorSeo } from "./server/routes/author-seo.js";
 import {
   fetchEpisodeFromRSS,
@@ -165,6 +167,8 @@ export async function buildApp({
   storageEnabled = process.env.DISABLE_STORAGE !== 'true',
   initializeStorage = storageEnabled,
   wallEnabled = process.env.DISABLE_WALL !== 'true',
+  contactLocal = process.env.CONTACT_LOCAL === 'true',
+  sendContactCode,
   databaseAdapterFactory = createPostgresAdapter,
   databaseUrl: databaseUrlOverride,
   databaseConfigured: databaseConfiguredOverride,
@@ -427,10 +431,47 @@ await app.register(fastifyView, {
   root: path.join(__dirname, "server/views")
 });
 
+// Both OVH environments run with NODE_ENV=production. A request header
+// alone must never enable the staging contact page on the public deployment.
+const stagingContact = process.env.SALENEWS_PUBLIC_BASEURL === 'https://staging.saletesincere.fr';
+const localContact = !isProduction && contactLocal === true;
+// The OVH production deployment has a validated release and uses the default public URL.
+// Staging sets its own URL. Neither local development nor Clever relies on a Host header alone.
+const contactRelease = getReleaseIdentity();
+const publicContact = isProduction && process.env.CONTACT_ENABLED !== 'false'
+  && (!process.env.SALENEWS_PUBLIC_BASEURL || process.env.SALENEWS_PUBLIC_BASEURL === 'https://saletesincere.fr')
+  && Boolean(contactRelease.sourceCommit && contactRelease.digest);
+const contactAssets = new Set(['contact.css', 'contact.js', 'contact-qualification.js', 'contact-editorial.js', 'contact-model.js', 'contact-metrics.js', 'llms.txt', 'SKILL.md']);
+
+function canAccessContact(request) {
+  if (publicContact) return request.hostname === 'saletesincere.fr';
+  if (stagingContact) return request.hostname === 'staging.saletesincere.fr';
+  return localContact && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.ip)
+    && /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(request.host);
+}
+
+if (stagingContact || localContact || publicContact) {
+  app.addHook('onRequest', async (request, reply) => {
+    reply.locals.contactEnabled = canAccessContact(request);
+  });
+  registerContactMetrics(app, { canAccess: canAccessContact });
+  registerContactVerification(app, { canAccess: canAccessContact, sendCode: sendContactCode });
+  app.get('/contact', { logLevel: 'silent', config: { rateLimit: pageLimiter } }, async (request, reply) => {
+    if (!canAccessContact(request)) return reply.callNotFound();
+    return reply.headers({
+      'Cache-Control': 'no-store',
+      ...(publicContact ? {} : { 'X-Robots-Tag': 'noindex, nofollow, noarchive' }),
+      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+    }).view('contact.hbs', { allowIndex: publicContact, verification: Boolean(sendContactCode) || contactVerificationAvailable() });
+  });
+}
+
 // Static files (CSS, JS, images)
 app.register(fastifyStatic, {
   root: path.join(__dirname, "public"),
-  prefix: "/"
+  prefix: "/",
+  allowedPath: (pathname, _root, request) =>
+    !contactAssets.has(path.basename(pathname)) || canAccessContact(request)
 });
 
 // Audio files (only in development - in production they're served from S3)
@@ -442,7 +483,7 @@ if (!isProduction) {
   });
 }
 
-registerAuthorSeo(app, { fetchEpisodes: podcastEpisodesFetcher, pageLimiter });
+registerAuthorSeo(app, { fetchEpisodes: podcastEpisodesFetcher, pageLimiter, publicContact });
 
 // Newsletter Routes
 await app.register(newsletterRoutes, { prefix: '/newsletter', service: newsletterService });

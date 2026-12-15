@@ -158,6 +158,12 @@
           <a class="production-button production-button-light" href="mailto:damien@saletesincere.fr?subject=Session%20gratuite%20d%E2%80%99une%20heure%20%E2%80%94%20mon%20podcast&amp;body=Bonjour%20Damien%2C%0A%0AJe%20souhaite%20faire%20le%20point%20sur%20mon%20podcast%20lors%20d%E2%80%99une%20session%20gratuite%20d%E2%80%99une%20heure.%0A%0AVoici%20mon%20podcast%20ou%20mon%20projet%20%3A%0A%0AMes%20disponibilit%C3%A9s%20%3A%0A%0A%C3%80%20bient%C3%B4t%20!">Réserver une heure avec Damien <span aria-hidden="true">↗</span></a>
           <p class="production-session-contact">Le bouton ouvre une demande par email. Nous convenons ensuite du créneau ensemble.<br>Tu peux aussi m’écrire à <a href="mailto:damien@saletesincere.fr">damien@saletesincere.fr</a>.</p>
           <!--/email_off-->
+          {{#if contactEnabled}}
+          <p class="production-session-contact">
+            <a href="/contact#production" data-contact-offer="production">Préparer cette heure avec Damien</a><br>
+            <a href="/skills/qualify-project/SKILL.md">Guide pour ton assistant IA</a>
+          </p>
+          {{/if}}
         </div>
       </div>
     </section>
@@ -165,5 +171,8 @@
   </main>
 
   {{> footer}}
+  {{#if contactEnabled}}
+  <script defer src="/contact-metrics.js"></script>
+  {{/if}}
 </body>
 </html>

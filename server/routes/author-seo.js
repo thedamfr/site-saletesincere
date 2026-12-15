@@ -10,8 +10,8 @@ try {
 }
 const canonical = 'https://saletesincere.fr/damien-cavailles'
 
-export function registerAuthorSeo(app, { fetchEpisodes, pageLimiter }) {
-  const getSitemap = createSitemap({ fetchEpisodes })
+export function registerAuthorSeo(app, { fetchEpisodes, pageLimiter, publicContact }) {
+  const getSitemap = createSitemap({ fetchEpisodes, publicContact })
   app.get('/damien-cavailles', { config: { rateLimit: pageLimiter } }, async (request, reply) => {
     if (!author) return reply.code(503).header('Cache-Control', 'no-store').header('Retry-After', '300').send('Page temporairement indisponible')
     const structuredData = JSON.stringify({
