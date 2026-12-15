@@ -76,7 +76,7 @@ test('Charbon distingue l’absence de risque du risque inconnu sans noter la co
 test('Aucun point ni détail personnel pour les valeurs non confirmées ou les autres intentions', () => {
   const facts = { decision: 'true', gesture: 1, hidden: true, risk: 'JE REFUSE', trace: true }
   const result = editorialAssessment('charbon', facts)
-  assert.equal(result.interest, 0)
+  assert.equal(result.interest, null)
   assert.doesNotMatch(JSON.stringify(result), /JE REFUSE/)
   assert.equal(editorialAssessment('photo', facts).interest, null)
   assert.equal(editorialAssessment('recommendation', facts).interest, null)
@@ -132,4 +132,31 @@ test('Un avis Fissure ne peut pas se fonder sur un objet imitant un épisode du 
   const result = editorialAssessment('fissure', { angle: true, cost: true }, fake)
   assert.equal(result.interest, null)
   assert.doesNotMatch(JSON.stringify(result), /Avis fabriqué/)
+})
+
+test('Les formulations spontanées orientent vers une écoute, les termes ambigus restent sans piste', () => {
+  for (const [text, id] of [
+    ["Je pense que l'IA ça pollue", 'water'],
+    ['L’impact environnemental de ChatGPT est énorme.', 'water'],
+    ['Les émissions de CO₂ des modèles de langage sont sous-estimées.', 'water'],
+    ['Et le bilan carbone des datacenters ?', 'water'],
+    ['Le coût écologique de l’intelligence artificielle est négligeable.', 'water'],
+    ['L’IA pollue aussi en orbite', 'orbit'],
+    ['Je code avec Claude et je retrouve le plaisir de programmer.', 'coding'],
+    ['Je préfère laisser le contrôle à une IA qui pilote un avion.', 'trust'],
+    ['L’IA ne rend pas les développeurs plus productifs.', 'tokens'],
+    ['Je pense que les serveurs dans l’espace sont une bonne idée.', 'orbit'],
+  ])
+    assert.equal(suggestEpisodes(text)[0]?.id, id, text)
+  for (const text of [
+    'L’IA',
+    'La ville est polluée.',
+    'L’IA pollue mon fil d’actualité.',
+    'Les voitures polluent.',
+    'J’ai un avis sur le bilan carbone.',
+    'L’IA pollue les réseaux sociaux.',
+    'Je suis passionné de cuisine.',
+  ]) {
+    assert.deepEqual(suggestEpisodes(text), [], text)
+  }
 })

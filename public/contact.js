@@ -197,6 +197,7 @@ function match() {
   const hits = state.selected
     ? episodes.filter((e) => e.id === state.selected)
     : suggestEpisodes(state.pending)
+  const water = !state.selected && hits[0]?.id === 'water'
   const renderEpisode = (e) =>
     '<article class="proof"><h3>' +
     escape(e.title) +
@@ -210,12 +211,18 @@ function match() {
     '</article>'
   return (
     '<h2>' +
-    (hits.length ? 'C’est cette conclusion que tu contestes ?' : 'Quel épisode veux-tu discuter ?') +
+    (water
+      ? 'Tu pensais à l’eau que consomme l’IA ?'
+      : hits.length
+        ? 'C’est cette conclusion que tu contestes ?'
+        : 'Quelle idée veux-tu remettre en question ?') +
     '</h2>' +
     note(
-      hits.length
-        ? 'Vérifie après écoute. Un sujet en commun ne suffit pas pour conclure à un désaccord.'
-        : 'Je n’ai pas trouvé de correspondance sûre. Tu peux choisir un épisode ou ajouter son lien dans le mail.',
+      water
+        ? 'Ce Wafer parle de l’eau. Si tu pensais plutôt aux émissions de carbone ou à l’énergie, tu peux préciser ton idée ou écrire directement à Damien.'
+        : hits.length
+          ? 'Vérifie après écoute. Un sujet en commun ne suffit pas pour conclure à un désaccord.'
+          : 'Je n’ai pas trouvé d’épisode assez proche. Tu peux préciser ce que tu ferais différemment ou joindre un lien dans ton mail.',
     ) +
     (state.turns.length
       ? note(
@@ -231,7 +238,7 @@ function match() {
     '</div></details>' +
     actions(
       button('unmatched', 'Préparer le mail sans confirmer', 'secondary'),
-      button('revise', 'Modifier ma thèse'),
+      button('revise', 'Préciser mon idée'),
     )
   )
 }

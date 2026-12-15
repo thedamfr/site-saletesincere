@@ -2,7 +2,7 @@
 
 ## Summary (30 secondes)
 
-Version 1.5 du 15 décembre 2026. **Page visiteur candidate à la production.**
+Version 1.6 du 15 décembre 2026. **Page visiteur candidate à la production.**
 Une seule page `/contact` aide à préparer un projet commercial, un récit Charbon
 ou une proposition Fissure. Elle livre une première réponse utile avant toute
 vérification d’adresse. Le visiteur garde la main sur son courriel.
@@ -65,6 +65,23 @@ propre à Dot et Muse demandent encore une vérification en conditions réelles.
 ## Annexes
 
 ### 1. Première livraison et validation
+
+#### Dix Golden Journeys pour la version 1.6
+
+Avec Node 24 et Chromium, `npm run test:e2e:contact` rejoue les
+[dix exemples](../test/e2e/contact-journeys.mjs) et les parcours de régression.
+Chaque exemple part d’une page vide, passe par les relances pertinentes et
+vérifie le lien de messagerie sans envoi. Les dix cas utilisent le parcours
+guidé. La suite teste séparément une panne et des sorties contrôlées du modèle.
+Elle ne mesure ni la justesse du modèle en français ni le taux de conversion.
+
+| Parcours | Situations | Vérification |
+| --- | --- | --- |
+| Charbon | Magasin en panne, grue immobilisée, robe à reprendre, projection annulée | Responsabilité sans pouvoir agir, réponse sur le moment, geste, risque et choix de diffusion |
+| Fissure | Pollution de l’IA, satellites, confiance, dette | Écoute proposée, confirmation facultative, désaccord et coût dans les deux ordres |
+| Projet | Reportage pour la presse, webinaire technique | Référence pertinente, questions déjà traitées écartées, aucune note visible |
+
+#### Historique
 
 Historique de la version 1.3. La simulation a été livrée sur staging le 14 décembre 2026. Le 15 décembre, Damien a demandé la fonctionnalité complète. Les modalités de recette actuelles figurent dans [l’ADR 0028](./adr/adr_0028_contact_local.md).
 
@@ -241,7 +258,7 @@ Chercher dans un catalogue local de conclusions vérifiées et sourcées.
 Proposer jusqu’à trois écoutes, laisser confirmer ou corriger la correspondance.
 Ne pas prêter de thèse à Damien en l’absence de source. Évaluer le désaccord
 réel et le coût de la position défendue. Une divergence de vocabulaire seule
-ne suffit pas.
+ne suffit pas. Pour « l’IA ça pollue », proposer le Wafer sur l’eau en indiquant son périmètre. Après confirmation, demander quel autre impact serait prioritaire. Le thème seul ne prouve aucune divergence.
 
 #### Une relance en situation
 
@@ -268,7 +285,15 @@ l’estimation et les verdicts hors du courriel.
 
 **Barème d’essai à valider.** Une décision vécue vaut un point pour
 Charbon, un geste coûteux un point, son caractère invisible un point
-supplémentaire et le risque concret de témoigner deux points. Pour Fissure,
+supplémentaire et le risque concret de témoigner deux points. Quand on
+demande des comptes à quelqu’un qui ne peut pas intervenir face à un
+incident de travail, retenir au moins 3/5 pour cette scène. Les trois
+éléments doivent être présents. La scène ne se cumule pas avec les points
+précédents. Demander ce que le témoin a répondu si on l’ignore. La pression
+vécue ce jour-là ne prouve aucun risque à en parler aujourd’hui. Si aucun
+élément ne permet de chiffrer l’intérêt, masquer l’estimation.
+
+Pour Fissure,
 compter un point pour l’épisode confirmé, deux pour la divergence argumentée
 et deux pour le coût de la position. Attendre la confirmation de l’épisode
 avant de chiffrer Fissure. Une réponse vide, un refus et le simple fait de
@@ -276,7 +301,7 @@ répondre ne rapportent rien. Ne jamais pousser à révéler une identité pour
 obtenir une meilleure appréciation. Aucune note pour les recommandations
 par un tiers ou les prospects dans l’interface publique.
 
-L’estimation est une piste éditoriale simulée, sans promesse d’invitation.
+L’estimation est une piste éditoriale, sans promesse d’invitation.
 Garder les trois verdicts expliqués. Utiliser « Il y a un épisode » quand les
 critères sont réunis, « Il y a quelque chose à creuser » quand une inconnue
 peut changer l’angle, « On n’a pas encore trouvé l’angle » quand le récit ou

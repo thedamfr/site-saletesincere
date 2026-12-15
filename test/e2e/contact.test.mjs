@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { journeys } from './contact-journeys.mjs'
 
 const target = process.env.CONTACT_E2E_TARGET || 'local'
 assert.ok(['local', 'staging', 'production'].includes(target))
@@ -304,6 +305,57 @@ test('Golden Journeys Contact', async (t) => {
     assert.doesNotMatch(await draft(), /ChatGPT|sécheresse|contrat|moteur|de vive voix/)
     assert.equal(await page.locator('[data-score]').count(), 0)
   })
+  // Every example starts with an empty tab, including consecutive visits to the same hash.
+  for (const journey of journeys) {
+    await t.test(journey.name, async () => {
+      await page.goto('about:blank')
+      await go('#' + journey.path)
+      if (journey.privacy !== undefined) {
+        assert.equal(await field.count(), 0)
+        await click('privacy-' + journey.privacy)
+      }
+      const questions = new Set()
+      for (const [i, turn] of journey.turns.entries()) {
+        await answer(turn.text)
+        if (i === 0 && journey.episode) {
+          assert.equal(await page.locator('[data-score]').count(), 0)
+          const confirm = button('confirm-' + journey.episode)
+          assert.ok(await confirm.isVisible(), 'La piste doit apparaître sans déplier le catalogue')
+          const suggestion = page.locator('article').filter({ has: confirm })
+          assert.match(
+            await suggestion.locator('a[data-episode]').getAttribute('href'),
+            /^https:\/\/podcasts\.saletesincere\.fr\//,
+          )
+          if (journey.episode === 'water') {
+            assert.match(await page.innerText('#dialogue'), /carbone/)
+            await capture('fissure-water')
+          }
+          await click(journey.unconfirmed ? 'unmatched' : 'confirm-' + journey.episode)
+        }
+        assert.deepEqual(
+          await page.locator('[data-score]').allTextContents(),
+          turn.interest ? [turn.interest + '/5'] : [],
+        )
+        if (journey.proof) assert.match(await page.innerText('#dialogue .proof a'), journey.proof)
+        if (turn.question) {
+          const question = await page.innerText('#question')
+          assert.match(question, turn.question)
+          assert.ok(!questions.has(question))
+          questions.add(question)
+          if (journey.privacy === 0) await capture('charbon-shop')
+          assert.ok(await button('skip').isVisible())
+        }
+      }
+      if (journey.turns.at(-1).question) await click('skip')
+      const body = await draft()
+      assert.ok(body.includes(journey.turns.map((turn) => turn.text).join('\n\n')))
+      for (const question of questions) assert.ok(!body.includes(question))
+      if (journey.privacy !== undefined)
+        assert.match(body, [/citer mon nom/, /anonyme/, /maquillée/][journey.privacy])
+      if (journey.title) assert.match(body, journey.title)
+      if (journey.unconfirmed) assert.doesNotMatch(body, /Je réagis à|Datacentres/)
+    })
+  }
   await t.test('Repli, formulaire et mobile, effacement à la recharge', async () => {
     await page.setViewportSize({ width: 360, height: 800 })
     await go('#production')
@@ -375,6 +427,16 @@ test('Golden Journeys Contact', async (t) => {
         }),
       )
       await page.goto(origin + '/contact#charbon')
+      await page.reload()
+      await click('privacy-0')
+      await answer('Je travaillais à l’accueil quand tout est tombé en panne.')
+      assert.match(await page.innerText('#dialogue'), /mode guidé/)
+      assert.doesNotMatch(await page.innerText('#dialogue'), /\/5|pas encore trouvé l’angle/)
+      await answer('Seul le responsable avait les droits. On m’a demandé de m’expliquer devant les clients.')
+      assert.equal(await score(), '3')
+      assert.match(await page.innerText('#question'), /répondu/)
+      await click('skip')
+      assert.match(await draft(), /accueil.*panne[\s\S]*droits/)
       await page.reload()
       await click('privacy-1')
       await answer('J’ai refusé de livrer à temps.')

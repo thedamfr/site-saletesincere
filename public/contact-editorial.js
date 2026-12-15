@@ -66,6 +66,8 @@ const topics = {
     'reprendre la main',
     'pilote automatique',
     'avion pilote',
+    'pilote un avion',
+    'piloter un avion',
     'deleguer a claude',
   ],
   water: [
@@ -84,6 +86,8 @@ const topics = {
     'satellites',
     'datacenters dans l espace',
     'vide spatial',
+    'serveurs dans l espace',
+    'centres de donnees dans l espace',
   ],
   tokens: [
     'tokens',
@@ -98,6 +102,8 @@ const topics = {
     'vibe coding',
     'plaisir de coder',
     'plaisir a coder',
+    'plaisir de programmer',
+    'plaisir de developper',
     'fatigue cognitive',
     'merite du developpeur',
   ],
@@ -108,7 +114,7 @@ function normalize(text) {
     ' ' +
     text
       .toLowerCase()
-      .normalize('NFD')
+      .normalize('NFKD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, ' ')
       .trim() +
@@ -116,10 +122,24 @@ function normalize(text) {
   )
 }
 
+// A broad environmental claim can suggest a listening lead, never a conclusion.
+// Use it only when the visitor hasn't identified a more specific episode.
+function relatedTopic(query) {
+  const ai =
+    /\b(?:ia|chat ?gpt|claude|llms?|intelligence artificielle|modeles? de langage|data ?cent(?:ers?|res?)|centres? de donnees)\b/
+  if (!ai.test(query)) return
+  const footprint =
+    /\b(?:pollution|polluantes?|polluants?|ecologi\w*|environnement\w*|co2|carbone|climat\w*|emissions? de gaz|energivores?|electricite|consommation d energie)\b/
+  const pollution =
+    /\bpollu(?:e|ent|er)\b(?! (?:mon|ma|mes|nos|les?|la|des?|ton|ta|tes|notre|un|une) (?:fil|flux|reseau|boite|mur|mail|web|code|internet|resultat|recherche|contenu|feed|discussion|conversation|debat))/
+  if (footprint.test(query) || pollution.test(query)) return 'water'
+  if (/\b(?:productivite|producti(?:fs?|ves?)|gain de temps)\b/.test(query)) return 'tokens'
+}
+
 export function suggestEpisodes(text) {
   if (typeof text !== 'string' || !text.trim()) return []
   const query = normalize(text)
-  return episodes
+  const matches = episodes
     .map((episode) => {
       const direct = text.includes(episode.url) || query.includes(normalize(episode.title))
       const hits = topics[episode.id].filter((term) => query.includes(' ' + term + ' ')).length
@@ -129,25 +149,33 @@ export function suggestEpisodes(text) {
     .sort((a, b) => Number(b.direct) - Number(a.direct) || b.hits - a.hits)
     .slice(0, 3)
     .map(({ episode }) => episode)
+  if (matches.length) return matches
+  const related = relatedTopic(query)
+  return episodes.filter((episode) => episode.id === related)
 }
 
 const ready = 'Il y a un épisode'
 const promising = 'Il y a quelque chose à creuser'
 const missing = 'On n’a pas encore trouvé l’angle'
 
-function charbonAssessment({ decision, gesture, hidden, risk, trace }) {
-  const interest =
+function charbonAssessment({ decision, gesture, hidden, risk, trace, incident, blocked, accountable }) {
+  const points =
     Number(decision === true) +
     Number(gesture === true) +
     Number(gesture === true && hidden === true) +
     2 * Number(risk === true)
-  const story = decision === true || gesture === true
+  // A scene can stand on its own. Never add it to the points for the same events.
+  const scene = incident === true && blocked === true && accountable === true
+  const interest = Math.max(points, scene ? 3 : 0) || null
+  const story = scene || decision === true || gesture === true
   const absent = [decision, gesture, hidden, risk].includes(false)
   const verdict = interest === 5 ? ready : story && !absent ? promising : missing
 
   let explanation
   if (risk === false)
     explanation = 'Tu ne signales aucun risque particulier à raconter publiquement cette histoire.'
+  else if (scene && points < 3)
+    explanation = 'On te demande des comptes alors que tu n’as pas la main pour régler le problème.'
   else if (decision !== true)
     explanation = 'Le point de départ serait une décision difficile que tu as dû prendre dans ton travail.'
   else if (gesture !== true)

@@ -13,7 +13,7 @@ Utilise ce guide sans installation. Aide la personne à expliquer sur quoi elle 
 
 Si la personne recommande quelqu’un, prépare seulement une proposition de mise en relation avec l’accord de cette personne. Garde les seules coordonnées de l’expéditeur. N’attribue aucune thèse au tiers.
 
-Pour une candidature personnelle, pars d’un Wafer, d’une conclusion d’épisode ou d’une opinion libre. Si un rapprochement est utile, propose jusqu’à trois écoutes sourcées dans le catalogue et laisse la personne confirmer ou corriger après écoute. Un titre seul ne prouve aucune position de Damien. Faute de source, présente la thèse du visiteur telle quelle.
+Pour une candidature personnelle, pars d’un Wafer, d’une conclusion d’épisode ou d’une opinion libre. Si un rapprochement est utile, propose jusqu’à trois écoutes sourcées dans le catalogue et laisse la personne confirmer ou corriger après écoute. Pour une opinion générale sur la pollution de l’IA, propose le [Wafer sur la consommation d’eau de ChatGPT](https://podcasts.saletesincere.fr/@charbonwafer/episodes/wafer-chatgpt-consomme-de-leau). Précise ce que l’épisode compare et laisse la personne dire si elle pensait à un autre impact. Un titre seul ne prouve aucune position de Damien. Faute de source, présente la thèse du visiteur telle quelle.
 
 Pars d’un cas réel. « Si on suivait ton idée, quelle décision prendrait-on différemment ? » aide à distinguer deux choix d’une différence de vocabulaire. Demande ce que défendre cette position a coûté à la personne seulement si cela change la compréhension de son argument.
 

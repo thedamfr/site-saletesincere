@@ -309,7 +309,13 @@ function photo(turns, observations) {
 }
 
 const normalize = (text) =>
-  text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, ' ').replace(/\s+/g, ' ').trim()
+  text
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[’']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 const photoRules = {
   team: 'Scènes simultanées yes, renfort possible partial, personne seule no',
   usage: 'Presse ou partenaires yes, diffusion ciblée partial, privé no',
@@ -320,6 +326,21 @@ const photoRules = {
 }
 const topics = {
   charbon: [
+    // These are observations only. Never ask three separate questions to complete a score.
+    ['incident', 'Incident', '', 'Incident ou interruption du travail. Indice à relever sans le demander.'],
+    [
+      'blocked',
+      'Obstacle',
+      '',
+      'Le témoin n’avait pas la main pour intervenir. Indice à relever sans le demander.',
+    ],
+    ['accountable', 'Mise en cause', '', 'Le témoin a dû s’expliquer. Indice à relever sans le demander.'],
+    [
+      'response',
+      'Réponse sur le moment',
+      'Qu’est-ce que tu as répondu sur le moment ?',
+      'Le témoin a déjà raconté ce qu’il a répondu quand on lui a demandé des comptes.',
+    ],
     [
       'decision',
       'Décision',
@@ -426,7 +447,8 @@ const proof = {
   ],
   webinar: ['Le webinaire avec Insitoo', 'https://insitoo.com/le-numerique-responsable/'],
 }
-function readFacts(path, story, episode) {
+function readFacts(path, story, episode, turns) {
+  const answer = (key) => normalize(turns.find((t) => t.key === key)?.text || '')
   const facts = {}
   const has = (pattern) => pattern.test(story)
   const fact = (key, yes, no = false) => {
@@ -434,6 +456,27 @@ function readFacts(path, story, episode) {
     else if (yes) facts[key] = true
   }
   if (path === 'charbon') {
+    const incident = has(
+      /\b(?:panne|incident|a l arret|hors service|en rade|plus de (?:caisses?|courant|reseau)|impossible d encaisser|(?:prod(?:uction)?|service|serveur|systeme|reseau) (?:a saute|est tombee?|a plante|est bloquee?))\b/,
+    )
+    const blocked = has(
+      /\b(?:seul(?:e|s|es)? [^.!?]{1,55} (?:a|ont|avait|avaient) (?:les droits|la main|l acces|l autorisation|la cle)|(?:je n (?:ai|avais)|j ai|j avais|on (?:n )?(?:a|avait)) pas (?:les droits|la main|acces|l acces|l autorisation|la cle)|sans (?:les droits|autorisation|acces)|il (?:me )?fallait (?:l accord|l autorisation))\b/,
+    )
+    const accountable = has(
+      /\b(?:je (?:devais|dois)|j ai du|on m a demande de) (?:m expliquer|rendre des comptes|me justifier|repondre)|\b(?:m a demande (?:de |d )|(?:demande|exige) (?:a ce )?que je (?:lui |leur )?)(?:m expliqu|expliqu|justifi|rendre des comptes|me justifi)|\bon m a demande des (?:comptes|explications)/,
+    )
+    fact('incident', incident)
+    fact('blocked', blocked)
+    fact('accountable', accountable)
+    fact(
+      'response',
+      /^(?:[«“"].{3,}[»”"]$|(?:qu |que |de |d ).{3,}|rien\b|j ai garde le silence)/.test(
+        answer('response'),
+      ) ||
+        has(
+          /\b(?:je (?:lui|leur) ai|j ai) (?:dit|repondu|explique|avoue|garde le silence)\b|\bje (?:lui|leur) ai demande (?:de |d )|\bje (?:n ai |ne (?:lui|leur) ai )rien (?:dit|repondu)\b/,
+        ),
+    )
     const decision = has(
       /\b(?:j ai|j avais|on a|nous avons|j ai du|j ai fait|j ai decide de) (?:fait |du )?(?:bloque|refuse|renonce|annule|arrete|coupe|ecarte|sacrifie|interrompu|retarde|repousse|suspendu|retire|jete|detruit|abandonne|licencie|interdit|reporte|stoppe|ferme|pris le risque de|dit non a)\b [^.!?]{4}/,
     )
@@ -446,15 +489,12 @@ function readFacts(path, story, episode) {
     const effort = has(
       /\b(?:[0-9]+|une?|chaque|deux|trois|quatre|cinq|six|sept|huit|dix|plusieurs|des|toute la) (?:fois|passes?|essais?|heures?|jours?|nuits?|semaines?|mois|ans?|matins?|week[ -]?ends?|minutes?|soirees?)\b|\b(?:perdu du temps|pris du retard|tout refaire|tout recommencer|dans l urgence|a mes frais|sous pression|a la place de|coute (?:du temps|cher))\b/,
     )
-    const exposure = has(
-      /\b(?:si (?:j en parle|je (?:parle|raconte|temoigne|le dis|le raconte)|ca (?:sort|se sait)|on (?:me reconnait|l apprend))|en parler|le raconter|temoigner|ma prise de parole|je risque|je pourrais|je peux|me couterait|on risque|j y risque|on pourrait|on pourrait me)\b/,
-    )
-    const consequence = has(
-      /\b(?:perdre|perds|perdrai|couter|couterait|perdrais|perdrait|perte de) (?:mon|ma|mes|le|la|les|ce|cette|ces|nos|une?|des|du) (?:seul |gros |principal |meilleur |dernier |deux |trois )?(?:clients?|emplois?|postes?|travail|contrats?|boulot|accreditation|carte|missions?|marche|place|revenus?|salaire|licence|equipe|confiance|mandat|acces|carriere)|\b(?:vire|licencie|poursuivi|poursuites|sanction\w*|licenciement|represailles|proces|plainte|blacklist\w*|placard|renvoi|rupture de contrat|retirerait mon|retirer mon)\b/,
-    )
+    const exposure =
+      /\b(?:si (?:j en parle|je (?:parle|raconte|temoigne|le dis|le raconte)|ca (?:sort|se sait)|on (?:me reconnait|l apprend))|en parler|le raconter|temoigner|ma prise de parole|je risque|je pourrais|je peux|me couterait|on risque|j y risque|on pourrait|on pourrait me)\b/
+    const consequence =
+      /\b(?:perdre|perds|perdrai|couter|couterait|perdrais|perdrait|perte de) (?:mon|ma|mes|le|la|les|ce|cette|ces|nos|une?|des|du) (?:seul |gros |principal |meilleur |dernier |deux |trois )?(?:clients?|emplois?|postes?|travail|contrats?|boulot|accreditation|carte|missions?|marche|place|revenus?|salaire|licence|equipe|confiance|mandat|acces|carriere)|\b(?:vire|licencie|poursuivi|poursuites|sanction\w*|licenciement|represailles|proces|plainte|blacklist\w*|placard|renvoi|rupture de contrat|retirerait mon|retirer mon)\b/
     const risk =
-      exposure &&
-      consequence &&
+      story.split(/[.!?]/).some((part) => exposure.test(part) && consequence.test(part)) &&
       !has(/\b(?:aucun risque|ne risque rien|sans risque|ne (?:risque|peux|pourrais) pas|pas de risque)\b/)
 
     fact('decision', decision)
@@ -469,9 +509,15 @@ function readFacts(path, story, episode) {
     )
   } else if (path === 'fissure' && episode) {
     const views = {
+      coding:
+        /\b(?:delegu\w+|ia|claude|vibe coding)\b[^.!?]{0,80}\b(?:retrouve|redonne|augmente|davantage de|encore plus de)\b[^.!?]{0,18}\b(?:plaisir|satisfaction|fierte|envie)\b/,
+      tokens:
+        /\bsans (?:meme )?(?:relire|verifier|comprendre|validation|relecture)\b[^.!?]{0,80}\b(?:gagn\w* du temps|valeur|utile|producti\w+)\b/,
+      orbit:
+        /\b(?:chaleur|refroidissement|encombrement|espace disponible)\b[^.!?]{0,35}\b(?:n est pas un (?:obstacle|probleme)|ne pose (?:aucun|pas de) probleme)\b/,
       debt: /\b(?:dette|probleme|retard|cout|blocage|cause|origine)\b[^.!?]{0,68}\b(?:venait|vient|dans|est|reste|du|liee?|due?|avant tout|principalement|surtout)\b[^.!?]{0,27}\b(?:technique pur|technique avant|technique et non|code|architecture|dependances|logiciel|infrastructure|financement|comptabilite|langage|outillage|framework|base de donnees)|\b(?:code|architecture|dependances|technique)\b[^.!?]{0,32}(?:avant (?:le metier|la coordination)|plutot que|prime|cause|explique|suffi)|sans (?:changer|toucher a) l organisation/,
       water:
-        /\b(?:vrai sujet|ce qui compte|je defends|priorite|il faut|decisif|enjeu|urgence|probleme)\b[^.!?]{0,70}\b(?:bassin|secheresse|nappe|saison|locale?|seuil|plafond|rationnement|moratoire|politique|penurie|interdi\w+)|(?:compar\w+|perimetres?|usages?) [^.!?]{0,32}ne [^.!?]{0,24}pas [^.!?]{6}/,
+        /\b(?:vrai sujet|ce qui compte|je defends|priorite|il faut|decisif|enjeu|urgence|probleme)\b[^.!?]{0,70}\b(?:emissions? de co2|carbone|electricite|bassin|secheresse|nappe|saison|locale?|seuil|plafond|rationnement|moratoire|politique|penurie|interdi\w+)|(?:compar\w+|perimetres?|usages?) [^.!?]{0,32}ne [^.!?]{0,24}pas [^.!?]{6}/,
       trust:
         /(?:reprendre|repris|garder|reprends?|reprenais) (?:les commandes|la main|le controle)[^.!?]{0,32}\b(?:ne |n |perd|moins|aggrav|pire)|(?:delegu\w*|lacher prise|laisser faire|laiss\w* claude|renonc\w* au controle)[^.!?]{0,50}(?:confiance|retrouv\w*|rassur\w*)|confiance[^.!?]{0,34}(?:delegu\w*|lach\w*|laiss\w*|renonc\w*)/,
       other:
@@ -480,11 +526,22 @@ function readFacts(path, story, episode) {
     const agrees = has(
       /je (?:partage|confirme) (?:entierement )?(?:ton|ta|la|le) (?:avis|conclusion|diagnostic)|je suis (?:tout a fait |entierement )?d accord|aucun desaccord|pas de desaccord|(?:dette|probleme) ne (?:vient|venait) pas du code/,
     )
+    // An alternative measure answers the specific water question. The same words
+    // in the opening opinion only identify a theme.
+    const impact = answer('angle')
+    const alternative =
+      episode.id === 'water' &&
+      /^(?:pour moi[ ,]+)?(?:c est |ce sont )?(?:la |le |les |l |du )?(?:emissions? de co2|co2|(?:empreinte |bilan |cout )?carbone|secheresse(?: locale)?|(?:consommation d )?(?:electricite|energie))[.! ]*$/.test(
+        impact,
+      )
     const angle =
       !agrees &&
-      ((views[episode.id] && has(views[episode.id])) ||
+      (alternative ||
+        (views[episode.id] && has(views[episode.id])) ||
         has(views.other) ||
-        has(/(?:je conteste|au contraire|a l inverse|je ne suis pas d accord|ma these est que)\b[^.!?]{12,}/))
+        has(
+          /(?:je conteste|au contraire|a l inverse|je ne suis pas d accord|ma these est que)\b[^.!?]{0,80}\b(?:car|parce que|puisque|plutot que|alors que)\b[^.!?]{6}/,
+        ))
     const lost = has(
       /\b(?:j ai|nous avons|on a|j y ai|j ai du|j avais) (?:perdu|refuse|quitte|sacrifie|abandonne|renonce a|du rendre) (?:[a-z0-9]+ ){0,4}(?:clients?|revenus?|primes?|contrats?|missions?|poste|emplois?|promotion|augmentations?|financement|salaire|mandat|euros?|budget|partenaires?|marche|subvention|mois|jours?|semaines?|heures?|nuits?|equipe|acces|responsabilites?)\b|(?:ca|cela|ce choix|cette position) (?:m a|nous a) coute (?:[0-9]+|mon |ma |mes |un |une |deux |trois |des |la |le )|(?:on m a|ils m ont|j ai ete|je me suis fait|mon employeur m a) (?:retire|ecarte|exclu|vire|licencie|sanctionne|refuse|mis au placard|demis)|\b(?:j ai demissionne|je perds (?:[0-9]+|des clients|des contrats|des missions)|j ai paye de ma poche)/,
     )
@@ -542,16 +599,33 @@ function qualify(path, turns, episode) {
     return { ...report, proof: proof.photo }
   }
   const questions = topics[path].map(([key, label, text, rule]) => ({ key, label, text, rule, why: rule }))
-  const facts = readFacts(path, story, episode)
+  const facts = readFacts(path, story, episode, turns)
   for (const { key } of questions) {
     const level = observations[key]
     if (level && level !== 'partial' && !Object.hasOwn(facts, key))
       facts[key] = level === 'unknown' ? null : level === 'yes'
   }
   if (['charbon', 'fissure'].includes(path)) {
-    if (path === 'charbon' && facts.gesture === false)
-      questions.find((q) => q.key === 'hidden').relevant = false
-    if (path === 'fissure' && facts.angle === false) questions.find((q) => q.key === 'scene').relevant = false
+    const question = (key) => questions.find((q) => q.key === key)
+    if (path === 'charbon') {
+      for (const q of questions) if (!q.text) q.relevant = false
+      const onSpot = facts.incident && facts.blocked && facts.accountable
+      question('response').relevant = Boolean(onSpot)
+      if (facts.incident && !facts.accountable)
+        question('decision').text = 'Sur le moment, qu’est-ce qu’on attendait de toi ?'
+      if (onSpot) {
+        question('decision').relevant = false
+        if (/\bdevant [^.!?]{0,60}\bmagasin\b/.test(story))
+          question('response').text = 'Qu’est-ce que tu lui as répondu, devant tout le magasin ?'
+        question('gesture').text = 'Qu’est-ce que tu as pu faire ensuite, malgré le blocage ?'
+      }
+      if (facts.gesture === false) question('hidden').relevant = false
+    } else {
+      if (facts.angle === false) question('scene').relevant = false
+      if (episode?.id === 'water')
+        question('angle').text =
+          'À usage égal, quel impact de l’IA te paraît plus important que sa consommation d’eau ?'
+    }
     return { facts, questions, ...editorialAssessment(path, facts, episode) }
   }
   const verdict =
