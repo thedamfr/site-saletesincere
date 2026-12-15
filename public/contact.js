@@ -637,6 +637,7 @@ function composeForm() {
   s.manual = [initial, [...s.inserted].join('\n')].filter(Boolean).join('\n\n')
 }
 function updateRequests(input) {
+  saveForm()
   const field = get('message')
   const s = state
   s.requests = [...panel.querySelectorAll('fieldset input:checked')].map((el) => Number(el.value))
@@ -658,7 +659,9 @@ function updateRequests(input) {
   get('announcer').textContent = 'Message mis à jour.'
 }
 function saveForm() {
-  state.manual = get('message').value.trim()
+  const value = get('message').value
+  state.manualEdited ||= value !== state.manual
+  state.manual = value
 }
 async function identify(action) {
   const s = state
@@ -814,7 +817,7 @@ async function act(action) {
       break
     case 'prepare':
       saveForm()
-      if (!s.manual) {
+      if (!s.manual.trim()) {
         s.issue = 'Coche une case ou écris un message pour préparer ton mail.'
         render()
         return get('message').focus()
@@ -882,11 +885,6 @@ panel.addEventListener('input', (event) => {
   if (state.stage === 'form' && state.issue) {
     state.issue = ''
     panel.querySelector('[role="alert"]')?.remove()
-  }
-  if (state.stage === 'form' && event.target.id === 'message') {
-    state.manualEdited = true
-    const lines = event.target.value.split('\n')
-    for (const sentence of state.inserted) if (!lines.includes(sentence)) state.inserted.delete(sentence)
   }
 })
 panel.addEventListener('change', (event) => {
