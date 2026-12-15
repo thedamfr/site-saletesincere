@@ -1,10 +1,10 @@
 {
   "environment": "staging",
-  "assessedCommit": "9578fb1ccb10d6c801b947b154c29d221abfdbbd",
-  "imageCommit": "9578fb1ccb10d6c801b947b154c29d221abfdbbd",
-  "fingerprint": "a1024f57541d3e0cf40d183a010a8c3202783ea8d76d44caf53a6ced04908396",
+  "assessedCommit": "6afedbea7d29debe58be21aeeaa4701f70dcf295",
+  "imageCommit": "6afedbea7d29debe58be21aeeaa4701f70dcf295",
+  "fingerprint": "b4fa27e75c5a3aa18ae0784ea66c0e95176319ae7eee48a11548204c4a77ffbf",
   "schema": "a50cadded4c0ce6dd0b01ca1e1d21d8434c361482b60391facfbb6732fe03d5d",
-  "runId": 49411652513,
-  "digest": "sha256:b77fcad06a6702c4505213db21608aaaef3cd930a361ef78b735bf1fee0a2fe8",
+  "runId": 49522248246,
+  "digest": "sha256:1f5c3432de91be1a321634f62854d5912e7624cc6433ebf35e49dd46df7d4c48",
   "cssHash": "6c62d0498916ee6a91d20ad4ba16a5a43aa2ed6aed64a0c6ad2a5eafb2246f43"
 }
