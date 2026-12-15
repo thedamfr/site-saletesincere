@@ -77,8 +77,9 @@ test('Golden Journeys Contact', async (t) => {
       url.origin === origin &&
       [
         '/contact.css?v=2',
-        '/contact.js?v=3',
-        '/contact-qualification.js?v=4',
+        '/contact.js?v=4',
+        '/contact-qualification.js?v=5',
+        '/contact-editorial.js?v=2',
         '/contact-model.js?v=2',
       ].includes(url.pathname + url.search)
     )
@@ -397,6 +398,7 @@ test('Golden Journeys Contact', async (t) => {
             await suggestion.locator('a[data-episode]').getAttribute('href'),
             /^https:\/\/podcasts\.saletesincere\.fr\//,
           )
+          if (journey.episode === 'orbit' && !journey.unconfirmed) await capture('fissure-orbit')
           if (journey.episode === 'water') {
             assert.match(await page.innerText('#dialogue'), /carbone/)
             await capture('fissure-water')

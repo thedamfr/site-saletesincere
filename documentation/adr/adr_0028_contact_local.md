@@ -6,8 +6,7 @@ Le 15 décembre 2026, la page visiteur remplace la [simulation](adr_0027_simulat
 sur les déploiements OVH. Le récit reste dans la page. Chrome peut proposer des
 relances en français sur l’appareil. Un parcours guidé, un formulaire et le
 mail direct restent utilisables. Le staging habituel ne distribue pas de codes.
-Il reste à qualifier la génération en français sur appareil compatible et la
-réception réelle d’un code avec une configuration dédiée.
+La [réception du code en production](https://github.com/thedamfr/site-saletesincere/pull/93#issuecomment-7752305248) a été vérifiée le 15 décembre 2026 avec des relances contrôlées. La génération native en français reste à qualifier sur appareil compatible.
 
 ## Synthèse (3 minutes)
 

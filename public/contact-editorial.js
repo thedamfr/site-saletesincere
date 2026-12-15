@@ -84,10 +84,8 @@ const topics = {
     'spacex',
     'starlink',
     'satellites',
-    'datacenters dans l espace',
     'vide spatial',
-    'serveurs dans l espace',
-    'centres de donnees dans l espace',
+    /\b(?:data ?cent(?:er|re)s?|centres? de donnees|serveurs?) dans l espace\b(?! (?:disponible|libre|public|de|du|des|restant|prevu|reserve)\b)/,
   ],
   tokens: [
     'tokens',
@@ -142,7 +140,9 @@ export function suggestEpisodes(text) {
   const matches = episodes
     .map((episode) => {
       const direct = text.includes(episode.url) || query.includes(normalize(episode.title))
-      const hits = topics[episode.id].filter((term) => query.includes(' ' + term + ' ')).length
+      const hits = topics[episode.id].filter((term) =>
+        typeof term === 'string' ? query.includes(' ' + term + ' ') : term.test(query),
+      ).length
       return { episode, direct, hits }
     })
     .filter(({ direct, hits }) => direct || hits)

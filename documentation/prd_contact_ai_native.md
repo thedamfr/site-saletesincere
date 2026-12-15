@@ -2,13 +2,12 @@
 
 ## Summary (30 secondes)
 
-Version 1.8 du 15 décembre 2026. **Les relances s’adaptent au projet.**
+Version 1.9 du 15 décembre 2026. **Fissure retrouve le Wafer sur les datacentres dans l’espace.**
 Une seule page `/contact` aide à préparer un projet commercial, un récit Charbon
 ou une proposition Fissure. Elle livre une première réponse utile avant toute
 vérification d’adresse. Le visiteur garde la main sur son courriel.
 La [page visiteur](./adr/adr_0028_contact_local.md) remplace la simulation.
-La qualité du modèle en français et la réception du code par e-mail restent
-à vérifier séparément.
+La [recette en production](https://github.com/thedamfr/site-saletesincere/pull/93#issuecomment-7752305248) confirme la réception du code. La génération native en français reste à qualifier.
 
 ## Synthèse (3 minutes)
 
@@ -55,33 +54,36 @@ Conclure dès que l’échange n’apporte plus rien ou à la demande du visiteu
   l’identité de sa source dans les trois cas.
 - **Fissure.** Identifier la conclusion que l’invité veut contester, le laisser
   confirmer le désaccord après écoute et comprendre ce que sa position lui coûte.
+  La recherche locale reconnaît « datacentre », « data center » et leurs
+  variantes au pluriel dans une opinion sur les serveurs dans l’espace.
+  La suggestion précède toute analyse par le modèle.
 - **Confidentialité.** L’entretien et la qualification restent sur l’appareil.
-  La vérification réelle nécessitera un traitement distinct de l’adresse.
+  Seule la vérification d’adresse fait appel au prestataire transactionnel.
   Les agents personnels et la messagerie ont leurs propres règles de conservation.
 
 L’indicateur commercial principal est le taux de clic pour commencer depuis
 une offre. Évaluer séparément les abandons à la vérification. Les parcours guidés et l’outil navigateur ont été exercés en local.
 Le site permet de continuer sans IA quand la vérification n’est pas disponible.
-La génération en français, la réception d’un code et la compatibilité
+La génération en français et la compatibilité
 propre à Dot et Muse demandent encore une vérification en conditions réelles.
 
 ## Annexes
 
 ### 1. Première livraison et validation
 
-#### Dix Golden Journeys et leurs régressions
+#### Golden Journeys et régressions
 
 Avec Node 24 et Chromium, `npm run test:e2e:contact` rejoue les
-[dix exemples](../test/e2e/contact-journeys.mjs) et les parcours de régression.
+[onze exemples](../test/e2e/contact-journeys.mjs) et les parcours de régression.
 Chaque exemple part d’une page vide, passe par les relances pertinentes et
-vérifie le lien de messagerie sans envoi. Les dix cas utilisent le parcours
+vérifie le lien de messagerie sans envoi. Ces cas utilisent le parcours
 guidé. La suite teste séparément une panne et des sorties contrôlées du modèle.
 Elle ne mesure ni la justesse du modèle en français ni le taux de conversion.
 
 | Parcours | Situations | Vérification |
 | --- | --- | --- |
 | Charbon | Magasin en panne, grue immobilisée, robe à reprendre, projection annulée | Responsabilité sans pouvoir agir, réponse sur le moment, geste, risque et choix de diffusion |
-| Fissure | Pollution de l’IA, satellites, confiance, dette | Écoute proposée, confirmation facultative, désaccord et coût dans les deux ordres |
+| Fissure | Pollution de l’IA, datacentres dans l’espace, satellites, confiance, dette | Écoute proposée, confirmation facultative, désaccord et coût dans les deux ordres |
 | Projet | Reportage pour la presse, webinaire technique | Référence pertinente, questions déjà traitées écartées, aucune note visible |
 
 #### Historique

@@ -1,5 +1,5 @@
 import { commercialContext, editorialPurchase, eventFunding, galleryPlan } from './contact-project.js'
-import { editorialAssessment } from './contact-editorial.js'
+import { editorialAssessment } from './contact-editorial.js?v=2'
 function chooseNext(turns, result, options = {}) {
   const count = turns.filter((t) => t.key !== 'intro').length
   const asked = new Set(turns.map((t) => t.key))
