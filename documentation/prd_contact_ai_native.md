@@ -2,7 +2,7 @@
 
 ## Summary (30 secondes)
 
-Version 1.6 du 15 décembre 2026. **Page visiteur candidate à la production.**
+Version 1.7 du 15 décembre 2026. **Le formulaire écrit le message sans IA.**
 Une seule page `/contact` aide à préparer un projet commercial, un récit Charbon
 ou une proposition Fissure. Elle livre une première réponse utile avant toute
 vérification d’adresse. Le visiteur garde la main sur son courriel.
@@ -21,8 +21,11 @@ Conserver l’accès par `/#contact`, l’adresse directe et la
 
 Le visiteur peut écrire directement ou choisir un entretien. Le formulaire
 reprend le principe de la Chaufferie avec des cases cumulables facultatives,
-un texte libre et un brouillon modifiable. Il reste disponible pendant tout
-l’entretien. Le visiteur relit et corrige son message. « Ouvrir ma messagerie »
+un texte libre et un brouillon modifiable. Chaque case ajoute immédiatement
+une phrase dans le champ, même sans IA. La décocher retire seulement la
+phrase proposée si elle est intacte. Le texte libre suffit aussi à lui seul.
+Le formulaire reste disponible pendant l’entretien. Le visiteur relit et
+corrige son message. « Ouvrir ma messagerie »
 ouvre un courriel prérempli via `mailto:`. Le visiteur décide de l’envoyer.
 Si rien ne s’ouvre, il peut copier le texte et retrouver l’adresse.
 

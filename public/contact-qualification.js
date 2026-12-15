@@ -693,15 +693,7 @@ export const privacy = [
   ],
 ]
 export const recipient = 'damien@saletesincere.fr'
-export function proposal({
-  path,
-  turns = [],
-  privacy: level,
-  episode,
-  manual,
-  requests = [],
-  recommend = false,
-}) {
+export function proposal({ path, turns = [], privacy: level, episode, manual, recommend = false }) {
   const context = recommend
     ? 'J’aimerais te mettre en relation avec une personne pour ' +
       (path === 'fissure' ? 'Fissure' : 'Charbon') +
@@ -712,8 +704,7 @@ export function proposal({
         ? 'Je réagis à « ' + episode.title + ' ».'
         : null
   const text = manual ?? turns.map((t) => t.text.trim()).join('\n\n')
-  const message = requests.length ? 'J’aimerais ' + new Intl.ListFormat('fr').format(requests) + '.' : ''
-  return [/^(?:bonjour|salut|bonsoir|hello)\b/i.test(text) ? null : 'Bonjour Damien,', context, text, message]
+  return [/^(?:bonjour|salut|bonsoir|hello)\b/i.test(text) ? null : 'Bonjour Damien,', context, text]
     .filter(Boolean)
     .join('\n\n')
 }

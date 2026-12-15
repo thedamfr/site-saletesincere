@@ -1,15 +1,16 @@
 body {
   margin: 0;
   background: #f7f6f2;
-  color: #151514;
+  --ink: #111214;
+  color: var(--ink);
   font:
     16px/1.5 Arial,
     sans-serif;
 }
 .contact {
-  --yellow: #ffdb45;
-  --line: #c8c6bc;
-  --muted: #57564f;
+  --wash: #efefec;
+  --line: #c9c9c1;
+  --muted: #55564f;
   max-width: 1120px;
   width: calc(100% - 48px);
   margin: clamp(38px, 6vw, 88px) auto;
@@ -33,7 +34,7 @@ body {
   text-decoration-thickness: 1px;
 }
 .contact :focus-visible {
-  outline: 3px solid #735500;
+  outline: 3px solid var(--ink);
   outline-offset: 4px;
 }
 .contact button,
@@ -76,8 +77,8 @@ body {
 .contact .intro .kicker::before {
   content: '';
   width: 36px;
-  height: 7px;
-  background: var(--yellow);
+  height: 2px;
+  background: currentColor;
 }
 .contact h1 {
   font-size: clamp(74px, 7vw, 107px);
@@ -86,7 +87,6 @@ body {
   margin: 28px 0;
 }
 .contact h1 span {
-  background: linear-gradient(transparent 62%, var(--yellow) 62% 92%, transparent 92%);
   white-space: nowrap;
   letter-spacing: -0.06em;
 }
@@ -118,7 +118,7 @@ body {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: clamp(22px, 3vw, 40px);
-  background: #fffefa;
+  background: white;
   scroll-margin: 20px;
 }
 .contact h2 {
@@ -159,9 +159,9 @@ body {
   background: white;
 }
 .contact .choice:hover {
-  background: #fff8ce;
+  background: var(--wash);
   text-decoration: none;
-  border-color: #554726;
+  border-color: var(--ink);
 }
 .contact .choice strong {
   font-size: 18px;
@@ -185,8 +185,8 @@ body {
   justify-content: center;
   align-items: center;
   font-weight: bold;
-  border: 1px solid #171716;
-  background: #171716;
+  border: 1px solid var(--ink);
+  background: var(--ink);
   color: white;
   border-radius: 7px;
   padding: 12px 19px;
@@ -200,9 +200,9 @@ body {
 }
 .contact .primary:hover,
 .contact .secondary:hover {
-  background: var(--yellow);
-  color: #171716;
-  text-decoration: none;
+  background: #33342f;
+  color: white;
+  text-decoration: underline;
 }
 .contact label,
 .contact legend {
@@ -222,7 +222,7 @@ body {
 .contact input[type='checkbox'] {
   width: 20px;
   height: 20px;
-  accent-color: #171716;
+  accent-color: var(--ink);
 }
 .contact textarea,
 .contact input:not([type='checkbox']),
@@ -253,7 +253,7 @@ body {
   margin: 16px 4px 0;
 }
 .agents summary {
-  color: #21211c;
+  color: var(--ink);
 }
 .contact details[open] > * + * {
   margin-top: 12px;
@@ -273,7 +273,7 @@ body {
   line-height: 1.25;
 }
 .contact .bubble {
-  background: #efeee8;
+  background: var(--wash);
   border-radius: 12px 12px 2px 12px;
   padding: 12px 16px;
   justify-self: end;
@@ -289,18 +289,17 @@ body {
   font-size: 34px;
   letter-spacing: -0.06em;
   line-height: 1.2;
-  background: linear-gradient(transparent 68%, var(--yellow) 68% 96%, transparent 96%);
   white-space: nowrap;
   flex-shrink: 0;
 }
 .contact .question {
-  border-left: 4px solid var(--yellow);
+  border-left: 3px solid var(--ink);
   padding-left: 15px;
   display: grid;
   gap: 8px;
 }
 .contact .proof {
-  background: #f3f1e7;
+  background: var(--wash);
   border-radius: 6px;
   padding: 16px;
   display: grid;
