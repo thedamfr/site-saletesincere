@@ -23,9 +23,9 @@ const openings = {
 }
 const commercial = ['contenu', 'photo', 'production', 'accompagnement']
 const contactReasons = [
-  ['en parler ensemble', 'J’aimerais qu’on prenne un moment pour en discuter.'],
-  ['avoir une idée du tarif', 'Tu pourrais me donner une idée de tes tarifs ?'],
-  ['connaître tes disponibilités', 'Quelles sont tes prochaines disponibilités ?'],
+  ['en parler ensemble', 'J’aimerais en discuter avec toi.'],
+  ['avoir une idée du tarif', 'Tu peux me donner une idée de tes tarifs ?'],
+  ['connaître tes disponibilités', 'Quelles sont tes disponibilités ?'],
 ]
 const escape = (value) =>
   String(value ?? '').replace(
