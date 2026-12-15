@@ -29,6 +29,13 @@ Le téléchargement initial demande un accord explicite. Les règles locales
 de lecture du texte libre et la sélection lexicale de six épisodes restent
 imparfaites. Seule la personne confirme l’épisode après écoute.
 
+Le choix de diffusion Charbon apparaît séparément du texte libre et rejoint
+le mail et la copie au dernier moment. Un retrait pendant la correction
+supprime la réponse et la suite. Si le mail a déjà été réécrit, le site
+efface ce brouillon au lieu de réintroduire des passages expurgés. Dans
+Fissure, un changement d’épisode repart de la nouvelle thèse après un
+avertissement. Une réponse non validée reste attachée à la même question.
+
 La première réponse est libre. Les tours suivants avec IA nécessitent un code.
 L’adresse sert uniquement à cet envoi. Un code ne prouve ni l’identité ni
 l’exclusivité d’accès à la logique locale, qui est publique. Le site ne stocke

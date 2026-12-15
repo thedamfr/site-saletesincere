@@ -217,6 +217,11 @@ function match() {
         ? 'Vérifie après écoute. Un sujet en commun ne suffit pas pour conclure à un désaccord.'
         : 'Je n’ai pas trouvé de correspondance sûre. Tu peux choisir un épisode ou ajouter son lien dans le mail.',
     ) +
+    (state.turns.length
+      ? note(
+          'Changer d’épisode ou continuer sans confirmer remplace ton ancien brouillon. Seule ta nouvelle thèse sera reprise.',
+        )
+      : '') +
     hits.map(renderEpisode).join('') +
     '<details><summary>Choisir une autre écoute</summary><div class="stack">' +
     episodes
@@ -368,6 +373,10 @@ function form() {
     )
   )
 }
+// The witness controls disclosure with the selector, independently of any free-text edits.
+function messageWithDisclosure() {
+  return [state.draft, privacy[state.privacy]?.[2]].filter(Boolean).join('\n\n')
+}
 function editor() {
   return (
     '<h2>Ton mail à Damien</h2>' +
@@ -379,9 +388,12 @@ function editor() {
     '<label>Message<textarea rows="9" spellcheck="false" id="body" autocomplete="off">' +
     escape(state.draft) +
     '</textarea></label>' +
+    (state.privacy === undefined
+      ? ''
+      : '<p>Mention ajoutée à ton mail</p><p id="disclosure">' + escape(privacy[state.privacy][2]) + '</p>') +
     actions(
       '<a class="primary" id="mailto" href="' +
-        escape(mailto(state.subject, state.draft)) +
+        escape(mailto(state.subject, messageWithDisclosure())) +
         '">Ouvrir ma messagerie ↗</a>',
     ) +
     '<details><summary>Rien ne s’ouvre ou le texte est coupé ?</summary>' +
@@ -480,7 +492,12 @@ function finish({ manual = false } = {}) {
     s.notice =
       'Tes corrections du mail sont conservées. Ajoute les nouvelles précisions que tu veux partager.'
   } else
-    s.draft = proposal({ ...s, manual: manual ? s.manual : undefined, requests: manual ? s.requests : [] })
+    s.draft = proposal({
+      ...s,
+      privacy: undefined,
+      manual: manual ? s.manual : undefined,
+      requests: manual ? s.requests : [],
+    })
   s.email = ''
   s.challenge = null
   s.stage = 'finish'
@@ -492,10 +509,34 @@ function advance() {
   state.stage = 'question'
   render()
 }
+function clearDraft() {
+  state.customDraft = undefined
+  state.customSubject = undefined
+  state.draft = undefined
+  state.manual = undefined
+  state.manualEdited = false
+  state.requests = []
+  state.before = undefined
+  state.suspended = undefined
+}
+function stopReply(index) {
+  if (Number.isInteger(index)) {
+    // A withdrawn answer can also be present in later turns, a manual draft or its subject.
+    // Never reconstruct a redacted message from the original history.
+    const edited = state.customDraft !== undefined || state.manualEdited
+    state.turns = edited ? [] : state.turns.slice(0, index)
+    if (!state.turns.length) state.episode = null
+    clearDraft()
+    state.pending = ''
+    state.waiting = null
+    state.notice = 'Réponse retirée. Relis le message avant de l’envoyer.'
+  }
+  return finish()
+}
 async function submit(turn, index) {
   const s = state
   const check = guard(turn.text)
-  if (check === 'stop') return finish()
+  if (check === 'stop') return stopReply(index)
   if (check !== 'ok') {
     s.issue = 'Revenons à ta demande. Parle-moi de ton projet ou de ton idée pour le podcast.'
     s.pending = turn.text
@@ -522,7 +563,7 @@ async function submit(turn, index) {
       }
       const analysis = await askLocal(context, { allowDownload: s.download, signal: request.signal })
       if (state !== s || request.signal.aborted) return
-      if (analysis.status === 'stop') return finish()
+      if (analysis.status === 'stop') return stopReply(index)
       if (analysis.status === 'offTopic') {
         s.stage = prior
         s.issue =
@@ -542,7 +583,9 @@ async function submit(turn, index) {
   s.before = first ? undefined : view().interest
   s.turns = turns
   if (!s.manualEdited) s.manual = undefined
-  s.pending = ''
+  const suspended = s.suspended
+  s.pending = editing && suspended && view().next?.key === suspended.key ? suspended.value : ''
+  s.suspended = undefined
   s.waiting = null
   advance()
 }
@@ -632,38 +675,25 @@ function syncDraft(changed) {
   state.subject = get('subject').value
   if (changed === 'body') state.customDraft = state.draft
   if (changed === 'subject') state.customSubject = state.subject
-  get('mailto').href = mailto(state.subject, state.draft)
+  get('mailto').href = mailto(state.subject, messageWithDisclosure())
   get('copied').textContent = ''
 }
 function changePrivacy(level) {
-  const before = privacy[state.privacy][2]
   state.privacy = level
-  if (state.draft === undefined) return
-  const after = privacy[level][2]
-  // A corrected draft takes precedence over the raw answers, even during an edit.
-  state.draft = state.draft.includes(before)
-    ? state.draft.replaceAll(before, after)
-    : state.draft + '\n\n' + after
-  if (state.customDraft !== undefined) state.customDraft = state.draft
   if (state.stage === 'finish') {
-    get('body').value = state.draft
+    get('disclosure').textContent = privacy[level][2]
     syncDraft()
   }
 }
 function selectEpisode(episode) {
   const s = state
-  if (s.turns.length && episode !== s.episode) {
-    // Follow-up answers and their evidence belong to the previous conclusion.
+  if (s.turns.length && (!episode || episode !== s.episode)) {
+    clearDraft()
     s.turns = []
     s.extended = false
-    s.before = undefined
-    s.manual = undefined
-    s.manualEdited = false
-    if (s.customDraft !== undefined && s.episode) {
-      const previous = 'Je réagis à « ' + s.episode.title + ' ».'
-      const current = episode ? 'Je réagis à « ' + episode.title + ' ».' : ''
-      s.customDraft = s.customDraft.replaceAll(previous, current)
-    }
+    if (!s.verified) s.mode = 'guided'
+    s.notice =
+      'Ton nouveau brouillon repart de ta thèse. Les précisions sur l’autre épisode ont été retirées.'
   }
   s.episode = episode
 }
@@ -737,12 +767,8 @@ async function act(action) {
     case 'manual':
       s.from = s.stage
       if (get('message')) s.pending = get('message').value
-      if (s.manual === undefined) {
+      if (s.manual === undefined)
         s.manual = s.customDraft ?? [...s.turns.map((t) => t.text), s.pending].filter(Boolean).join('\n\n')
-        // The form adds the current privacy choice when preparing the mail.
-        if (s.privacy !== undefined && s.customDraft !== undefined)
-          s.manual = s.manual.replaceAll(privacy[s.privacy][2], '').trim()
-      }
       s.stage = 'form'
       break
     case 'prepare':
@@ -756,10 +782,12 @@ async function act(action) {
     case 'edit':
       s.index = Number(key)
       s.fromEdit = s.stage
-      if (get('message')) s.pending = get('message').value
+      s.suspended = get('message') ? { key: view().next?.key, value: get('message').value } : undefined
       s.stage = 'edit'
       break
     case 'undo':
+      s.pending = s.suspended?.value ?? ''
+      s.suspended = undefined
       s.stage = s.fromEdit
       break
     case 'save': {
@@ -780,12 +808,15 @@ async function act(action) {
     case 'copy': {
       const area = get('body')
       try {
-        await navigator.clipboard.writeText(area.value)
+        await navigator.clipboard.writeText(messageWithDisclosure())
         if (area.isConnected) get('copied').textContent = 'Message copié.'
       } catch {
         if (area.isConnected) {
           area.select()
-          get('copied').textContent = 'Le texte est sélectionné. Copie-le depuis ton clavier.'
+          get('copied').textContent =
+            state.privacy === undefined
+              ? 'Le texte est sélectionné. Copie-le depuis ton clavier.'
+              : 'Copie le texte puis la mention de diffusion qui suit.'
         }
       }
       return

@@ -96,6 +96,17 @@ test('Golden Journeys Contact', async (t) => {
       return route.continue()
     if (method === 'GET' && ['fonts.googleapis.com', 'fonts.gstatic.com'].includes(url.hostname))
       return route.abort()
+    // The CDN injects its own same-origin decoder when serving public mail links.
+    // Keep requests with query strings and all other unlisted resources blocked.
+    if (
+      !local &&
+      method === 'GET' &&
+      url.origin === origin &&
+      !url.search &&
+      route.request().resourceType() === 'script' &&
+      /^\/cdn-cgi\/scripts\/[a-f0-9]{8}\/cloudflare-static\/email-decode\.min\.js$/.test(url.pathname)
+    )
+      return route.continue()
     issues.push(method)
     return route.abort()
   })
@@ -132,7 +143,8 @@ test('Golden Journeys Contact', async (t) => {
     })
   }
   const draft = async () => {
-    const text = await page.inputValue('#body')
+    const privacy = await page.locator('#disclosure').allTextContents()
+    const text = [await page.inputValue('#body'), ...privacy].filter(Boolean).join('\n\n')
     const href = new URL(await page.getAttribute('#mailto', 'href'))
     assert.equal(href.protocol, 'mailto:')
     assert.equal(href.pathname, 'damien@saletesincere.fr')
@@ -164,7 +176,8 @@ test('Golden Journeys Contact', async (t) => {
     await page.selectOption('#privacy', '0')
     const publicChoice = (await draft()).split('\n').find((line) => line.includes('citer mon nom'))
     assert.ok(publicChoice)
-    await page.fill('#body', publicChoice + '\nTeste C++ #1? &bcc=nobody@example.org\nÀ bientôt.')
+    assert.doesNotMatch(await page.inputValue('#body'), /citer mon nom/)
+    await page.fill('#body', 'Teste C++ #1? &bcc=nobody@example.org\nÀ bientôt.')
     await draft()
     await page.locator('#dialogue summary').last().click()
     await click('edit-0')
@@ -187,6 +200,41 @@ test('Golden Journeys Contact', async (t) => {
       await click('reset')
       await click('reference')
     }
+  })
+  await t.test('Une réponse retirée en correction disparaît du brouillon retouché et du lien', async () => {
+    await go('#charbon')
+    await click('privacy-1')
+    await answer('J’ai bloqué la diffusion. Deux nuits au montage.')
+    await click('skip')
+    await page.fill('#body', 'Deux nuits au montage. Je te rappelle.')
+    await page.fill('#subject', 'Deux nuits')
+    await page.locator('#dialogue summary').last().click()
+    await click('edit-0')
+    await field.fill('Je préfère ne pas répondre.')
+    await click('save')
+    assert.doesNotMatch(await draft(), /nuits|montage|rappelle|préfère/)
+    assert.doesNotMatch(await page.inputValue('#subject'), /nuits/)
+    assert.equal(await page.locator('[data-score]').count(), 0)
+  })
+  await t.test('Corriger le brief garde la saisie non validée uniquement pour la même relance', async () => {
+    await go('#photographie')
+    await answer('Conférence à Lille.')
+    const next = await page.innerText('#question')
+    await field.fill('Deux salles en parallèle')
+    await page.locator('#dialogue summary').last().click()
+    await click('edit-0')
+    await field.fill('Conférence à Roubaix.')
+    await click('save')
+    assert.equal(await page.innerText('#question'), next)
+    assert.equal(await field.inputValue(), 'Deux salles en parallèle')
+    await page.locator('#dialogue summary').last().click()
+    await click('edit-0')
+    await field.fill('Conférence à Roubaix. Deux scènes simultanées.')
+    await click('save')
+    assert.notEqual(await page.innerText('#question'), next)
+    assert.equal(await field.inputValue(), '')
+    await click('skip')
+    assert.doesNotMatch(await draft(), /salles en parallèle/)
   })
   await t.test(
     'Une offre, un premier clic et cinq réponses sans doublon avec accord après trois',
@@ -231,6 +279,8 @@ test('Golden Journeys Contact', async (t) => {
     await answer('J’ai perdu un contrat.')
     assert.equal(await score(), '5')
     assert.match(await draft(), /Claude va payer/)
+    await page.fill('#body', (await draft()) + '\nÀ bientôt.')
+    await page.fill('#subject', 'Ancien débat sur le moteur')
     await page.locator('#dialogue summary').last().click()
     await click('edit-0')
     await field.fill('Même à usage égal, le vrai sujet reste la sécheresse locale et l’eau.')
@@ -242,15 +292,16 @@ test('Golden Journeys Contact', async (t) => {
     await click('skip')
     const revised = await draft()
     assert.match(revised, /ChatGPT consomme de l'eau/)
-    assert.doesNotMatch(revised, /Claude va payer|contrat|moteur/)
+    assert.doesNotMatch(revised, /Claude va payer|contrat|moteur|À bientôt/)
+    assert.doesNotMatch(await page.inputValue('#subject'), /moteur/)
     await page.fill('#body', revised.replace(/Même à usage égal.+/, 'Je préfère en parler de vive voix.'))
     await page.locator('#dialogue summary').last().click()
     await click('edit-0')
     await field.fill('Je voudrais discuter d’un autre sujet.')
     await click('save')
     await click('unmatched')
-    assert.match(await draft(), /de vive voix/)
-    assert.doesNotMatch(await draft(), /ChatGPT|sécheresse|contrat|moteur/)
+    assert.match(await draft(), /autre sujet/)
+    assert.doesNotMatch(await draft(), /ChatGPT|sécheresse|contrat|moteur|de vive voix/)
     assert.equal(await page.locator('[data-score]').count(), 0)
   })
   await t.test('Repli, formulaire et mobile, effacement à la recharge', async () => {
@@ -351,19 +402,21 @@ test('Golden Journeys Contact', async (t) => {
               prompt: async () => {
                 window.callCount++
                 return JSON.stringify(
-                  window.callCount === 1
-                    ? {
-                        status: 'ok',
-                        observations: [{ key: 'decision', level: 'yes', evidence: 'retiré la copie' }],
-                        next: 'gesture',
-                        question: 'Quel travail a demandé cette copie ?',
-                      }
-                    : {
-                        status: 'ok',
-                        observations: [{ key: 'gesture', level: 'yes', evidence: 'réparé la bande' }],
-                        next: 'hidden',
-                        question: 'Que ne voit-on plus sur la bande ?',
-                      },
+                  window.callCount === 3
+                    ? { status: 'stop', observations: [], next: '', question: '' }
+                    : window.callCount === 1
+                      ? {
+                          status: 'ok',
+                          observations: [{ key: 'decision', level: 'yes', evidence: 'retiré la copie' }],
+                          next: 'gesture',
+                          question: 'Quel travail a demandé cette copie ?',
+                        }
+                      : {
+                          status: 'ok',
+                          observations: [{ key: 'gesture', level: 'yes', evidence: 'réparé la bande' }],
+                          next: 'hidden',
+                          question: 'Que ne voit-on plus sur la bande ?',
+                        },
                 )
               },
             }),
@@ -390,6 +443,12 @@ test('Golden Journeys Contact', async (t) => {
       assert.equal(await page.evaluate(() => window.callCount), 2)
       assert.equal(deliveries, 1)
       assert.doesNotMatch(await draft(), /test@example.org|travail a demandé/)
+      await page.locator('#dialogue summary').last().click()
+      await click('edit-0')
+      await field.fill('Je retire cette histoire.')
+      await click('save')
+      assert.equal(await page.evaluate(() => window.callCount), 3)
+      assert.doesNotMatch(await draft(), /copie|bande|retire cette histoire/)
     })
   assert.deepEqual(issues, [])
 })
