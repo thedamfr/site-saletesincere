@@ -1,3 +1,4 @@
+import { commercialContext, editorialPurchase, eventFunding, galleryPlan } from './contact-project.js'
 import { editorialAssessment } from './contact-editorial.js'
 function chooseNext(turns, result, options = {}) {
   const count = turns.filter((t) => t.key !== 'intro').length
@@ -13,7 +14,13 @@ function chooseNext(turns, result, options = {}) {
   const { facts, questions, points, score } = result
   const seen = new Set()
   const missing = questions.filter((q) => {
-    if (q.relevant === false || asked.has(q.key) || Object.hasOwn(facts, q.key) || seen.has(q.key))
+    if (
+      q.observeOnly ||
+      q.relevant === false ||
+      asked.has(q.key) ||
+      Object.hasOwn(facts, q.key) ||
+      seen.has(q.key)
+    )
       return false
     seen.add(q.key)
     return true
@@ -64,9 +71,12 @@ function chooseNext(turns, result, options = {}) {
         text,
       )
     // Progress is measured on structured observations. A zero grade is a real answer.
-    const learned = questions.some(({ key }, i) => {
+    const scored = questions.filter((q) => !q.categories && !q.context)
+    const learned = questions.some((q) => {
+      const { key } = q
       if (!before && key !== last.key) return false
-      if (score?.rows) {
+      if (score?.rows && !q.categories && !q.context) {
+        const i = scored.indexOf(q)
         const value = score.rows[i]?.points
         return value != null && value !== before?.score?.rows?.[i]?.points
       }
@@ -85,6 +95,20 @@ function chooseNext(turns, result, options = {}) {
   }
   if (count >= 3 && options.extended !== true) return choice('consent')
   return choice('ask', active || missing[0])
+}
+// An event's funding, a ticket price or an isolated amount says nothing about the photo fee.
+function photoAmount(line) {
+  const before =
+    /(?:\b(?:budget|enveloppe|prix|tarif) |^|\bpour |, )(?:la |le |les |du |des |de la |pour (?:la |le |les )?)?(?:photos?|photographe|reportage|prestation photo)\b(?: (?:de|est de|on a prevu|on prevoit|a|environ|ht|:)){0,3}\s*$/
+  const after =
+    /^\s*(?:pour |consacres? a |reserves? a |de )(?:la |le |les )?(?:photos?|photographe|reportage|prestation photo)\b/
+  for (const amount of line.matchAll(
+    /\b(\d+(?:[,.]\d+)?)\s*(k)?\s*(?:€|euros?\b|eur\b|ht\b|ttc\b)(?:\s*(?:ht|ttc))?/g,
+  )) {
+    if (before.test(line.slice(0, amount.index)) || after.test(line.slice(amount.index + amount[0].length)))
+      return amount
+  }
+  return null
 }
 function photo(turns, observations) {
   const questions = [
@@ -106,25 +130,15 @@ function photo(turns, observations) {
       'Quand te faudra-t-il les premières images ?',
       'Une livraison pendant l’événement demande de prévoir du temps de sélection sur place.',
     ],
-    [
-      'budget',
-      'Budget',
-      'Quelle enveloppe HT envisages-tu pour le reportage ?',
-      'Même une fourchette aide à proposer une couverture réaliste. Tu peux aussi passer.',
-    ],
-    [
-      'decision',
-      'Décision',
-      'Comment se fera le choix du photographe ?',
-      'Ça aide à préparer la bonne proposition pour la personne qui tranche.',
-    ],
+    ['budget', 'Budget', null, null],
+    ['decision', 'Décision', null, null],
     [
       'repeat',
       'Récurrence',
       'Est-ce un rendez-vous régulier ou une édition unique ?',
       'Une série peut gagner à garder le même regard d’une édition à l’autre.',
     ],
-  ].map(([key, label, text, why]) => ({ key, label, text, why, rule: photoRules[key] }))
+  ].map(([key, label, text, why]) => ({ key, label, text, why, rule: photoRules[key], observeOnly: !text }))
   const weights = { team: 20, usage: 20, timing: 10, budget: 20, decision: 20, repeat: 10 }
   const facts = {},
     values = {}
@@ -140,6 +154,7 @@ function photo(turns, observations) {
     decision: /decision|decide|valide|tranche|choisit|signataire/,
     repeat: /recurren|frequence|periodicite|prochaine edition/,
   }
+  const gallery = galleryPlan(turns.map((t) => ({ ...t, source: normalize(t.text || '') })))
   let tech = false
   for (const { key, text = '', skip } of turns) {
     if (skip) {
@@ -151,6 +166,7 @@ function photo(turns, observations) {
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .replace(/’/g, "'")
+      .replace(/\b(photos?|reportage|photographe), (?=on a prevu|on prevoit)/g, '$1 ')
       .replace(/(\d)[\s.](?=\d{3}\b)/g, '$1')
     tech ||= /\btech\b|dotjs|dotai|developpeur/.test(line)
     if (key in weights && !(key in facts)) set(key, 'À préciser')
@@ -191,11 +207,31 @@ function photo(turns, observations) {
         values.team == null
       )
         set('team', 'Dispositif à confirmer', 0.5)
-      if (/uniquement (?:en )?interne|album (?:prive|interne)|usage prive|souvenir/.test(s))
+      const externalUse =
+        (key === 'usage' && /\b(?:presse|medias?|sponsors?|partenaires?)\b/.test(s)) ||
+        /\b(?:pour|aux|destin\w* a|servir\w* a) (?:les? |la |nos |des )?(?:\d+ )?(?:presse|medias?|sponsors?|partenaires?)\b/.test(
+          s,
+        )
+      if (
+        /uniquement (?:en )?interne|album (?:prive|interne)|usage prive|uniquement (?:un |des )?souvenirs?/.test(
+          s,
+        )
+      )
         set('usage', 'Album interne ou privé', 0)
-      else if (/presse|sponsors?|partenaires?|campagne|medias?|communication externe|publication/.test(s))
+      else if (
+        /campagne|communication externe|publication/.test(s) ||
+        (externalUse &&
+          !/agence de presse/.test(s) &&
+          (key !== 'scale' || /photos?|images?|reportage|diffus|publier/.test(s)))
+      )
         set('usage', 'Diffusion externe', 1)
-      else if (/reseaux|linkedin|instagram|communication|site (?:web|internet)|interne|newsletter/.test(s))
+      else if (
+        (key === 'usage' &&
+          !/galerie/.test(s) &&
+          /\b(?:equipes?|candidats?|participants?|collaborateurs?|clients?)\b/.test(s)) ||
+        /reseaux|linkedin|instagram|site (?:web|internet)|interne|newsletter/.test(s) ||
+        (/communication/.test(s) && (key === 'usage' || /pour|diffus|usage/.test(s)))
+      )
         set('usage', 'Communication ciblée', 0.5)
       if (
         /impossible|aucune souplesse.*immediat|toutes les (?:photos|images) en direct/.test(s) &&
@@ -216,34 +252,45 @@ function photo(turns, observations) {
           /\b(?:\d+|deux|trois|quelques) (?:jours?|semaines?)/.test(s))
       )
         set('timing', 'Délai compatible', 1)
-      const amount =
-        s.match(/\b(\d+(?:[,.]\d+)?)\s*(k)?\s*(?:€|euros?\b|eur\b|ht\b|ttc\b)/) ||
-        ((key === 'budget' || hints.budget.test(s)) &&
-          s.match(/(?:^|budget\D*|enveloppe\D*|environ )(\d+(?:[,.]\d+)?)\s*(k)?\s*$/))
+      const amount = photoAmount(s)
       if (
-        /arbitrage|budget (?:a valider|en discussion|en cours|a negocier|pas encore valide)|enveloppe (?:a valider|en discussion)/.test(
+        /photo|reportage/.test(s) &&
+        !/global|total|evenement/.test(s) &&
+        /arbitrage|(?:budget|enveloppe)(?: photo)? (?:a valider|en discussion|en cours|a negocier|pas encore valide)/.test(
           s,
         )
       )
         set('budget', 'En arbitrage', 0.5)
-      else if (/pas de budget|aucun budget|reportage gratuit|photographe benevole/.test(s))
+      else if (
+        /(?:pas de|aucun) budget (?:pour (?:la |le |les )?)?(?:photo|reportage)|reportage gratuit|photographe benevole/.test(
+          s,
+        )
+      )
         set('budget', 'Sans enveloppe prévue', 0)
       else if (amount) {
         const euros = Number(amount[1].replace(',', '.')) * (amount[2] ? 1000 : 1)
-        if (/ttc/.test(s)) set('budget', 'Montant TTC communiqué')
+        if (/ttc/.test(amount[0])) set('budget', 'Montant TTC communiqué')
         else if (euros >= 2000 && !/moins de 2000|<\s*2000/.test(s))
           set('budget', 'À partir de 2 000 € HT', 1)
         else set('budget', 'Sous 2 000 € HT', 0)
       }
-      if (/pas (?:moi qui|de pouvoir|la main)|ne decide pas|aucun acces|simple relais/.test(s))
+      if (eventFunding(normalize(s)) && !/devis|photographe|contrat/.test(s)) {
+        // The organiser may approve the venue without choosing the photographer.
+      } else if (/pas (?:moi qui|de pouvoir|la main)|ne decide pas|aucun acces|simple relais/.test(s))
         set('decision', 'Contact indirect', 0)
       else if (
-        /je (?:valide|decide|signe|choisis|tranche)|moi qui (?:valide|decide|signe|choisis)|decisionnaire|nous (?:validons|decidons|signons)/.test(
+        /\b(?:je (?:valide|decide|signe|choisis|tranche)|moi qui (?:valide|decide|signe|choisis)|nous (?:validons|decidons|signons))\b/.test(
+          s,
+        ) &&
+        (/\b(?:budget|devis|prestataire|photographe|contrat|achat|commande)\b/.test(s) ||
+          (key === 'decision' && /(?:moi|decide|signe|tranche|choisis|valide)$/.test(s)))
+      )
+        set('decision', 'Décision directe', 1)
+      else if (
+        /soumet|service achat|chef qui|(?:direction|comite|cto) (?:valide|choisit|decide|tranche)|(?:devis|budget|choix).*(?:direction|comite)/.test(
           s,
         )
       )
-        set('decision', 'Décision directe', 1)
-      else if (/soumet|direction|comite|validation|valider le devis|service achat|chef qui/.test(s))
         set('decision', 'Validation à plusieurs', 0.5)
       if (/ponctuel|unique|une seule fois|pas de suite|one[- ]shot|pas (?:de )?recurr/.test(s))
         set('repeat', 'Événement ponctuel', 0)
@@ -262,20 +309,26 @@ function photo(turns, observations) {
     values.budget == null
   )
     set('budget', 'Pas encore voté')
+  if ((gallery === 'participants' || gallery === 'gallery') && values.usage == null)
+    set('usage', 'Communication ciblée', 0.5)
   for (const key of Object.keys(weights)) {
+    if (key === 'usage' && gallery === 'cancelled') continue
+    // Keep the financial scope and the signatory tied to explicit statements.
+    if (key === 'budget' || key === 'decision') continue
+    if (
+      key === 'usage' &&
+      !turns.some(
+        (t) =>
+          t.key === 'usage' ||
+          /\b(?:publier|destin\w+|servir\w*|distribu\w*|diffus\w*|partager|visibilit\w*|utilis\w*|remettre|recevoir|montrer|envoy\w*)\b/.test(
+            normalize(t.text),
+          ),
+      )
+    )
+      continue
     const level = observations[key]
     if (level && (!Object.hasOwn(facts, key) || facts[key] === 'À préciser')) {
-      set(
-        key,
-        level,
-        level === 'unknown' || (key === 'budget' && level === 'yes')
-          ? null
-          : level === 'yes'
-            ? 1
-            : level === 'partial'
-              ? 0.5
-              : 0,
-      )
+      set(key, level, level === 'unknown' ? null : level === 'yes' ? 1 : level === 'partial' ? 0.5 : 0)
     }
   }
   const rows = questions.map(({ key, label }) => ({ label, points: values[key] ?? null, max: weights[key] }))
@@ -318,10 +371,13 @@ const normalize = (text) =>
     .trim()
 const photoRules = {
   team: 'Scènes simultanées yes, renfort possible partial, personne seule no',
-  usage: 'Presse ou partenaires yes, diffusion ciblée partial, privé no',
+  usage:
+    'Presse ou diffusion aux partenaires yes, galerie participants ou diffusion ciblée partial, privé no. Compter les sponsors ne précise aucun usage.',
   timing: 'Délai compatible yes, sur place partial, impossible no',
-  budget: 'Financement chiffré HT de 2000 € ou plus yes, en arbitrage partial, inférieur no',
-  decision: 'Décide soi-même yes, présente au comité partial, pas de contact décideur no',
+  budget:
+    'Seulement le financement explicitement réservé à la prestation photo. Ignorer le budget de l’événement.',
+  decision:
+    'Choisit le photographe ou valide le devis yes, présente au comité partial, pas de contact décideur no. Le poste seul ne suffit pas.',
   repeat: 'Régulier yes, autre édition envisagée partial, ponctuel no',
 }
 const topics = {
@@ -403,7 +459,7 @@ const topics = {
     [
       'purchase',
       'Expérience',
-      'Avez-vous déjà fait appel à une personne extérieure pour produire ce type de contenu ?',
+      'La dernière fois que vous avez publié ce genre de contenu, comment vous vous y êtes pris ?',
       'Achat précédent de contenu ou budget explicitement absent.',
     ],
     [
@@ -455,6 +511,8 @@ function readFacts(path, story, episode, turns) {
     if (no) facts[key] = false
     else if (yes) facts[key] = true
   }
+  const generalAudience =
+    /\b(?:candidats?|clients?|utilisateurs?|collaborateurs?|equipes?|salaries?|abonnes?|lecteurs?|partenaires?)\b/
   if (path === 'charbon') {
     const incident = has(
       /\b(?:panne|incident|a l arret|hors service|en rade|plus de (?:caisses?|courant|reseau)|impossible d encaisser|(?:prod(?:uction)?|service|serveur|systeme|reseau) (?:a saute|est tombee?|a plante|est bloquee?))\b/,
@@ -557,11 +615,28 @@ function readFacts(path, story, episode, turns) {
     fact('cost', cost, free)
     fact('scene', scene)
   } else if (path === 'contenu') {
-    fact('affinity', has(/tech\b|developers?|developpeu|ingenieur|logiciel|devops|cto|open source/))
-    fact('credibility', has(/technique|retour d experience|cas client|preuve|credibilite|expertise/))
+    fact(
+      'affinity',
+      has(
+        /developers?|developpeu|ingenieur|devops|open source|(?:public|equipes?|communaute|audience|conference|blog) tech\b|(?:pour|viser|toucher) (?:des|les|nos) (?:cto|pros de la tech)\b/,
+      ),
+    )
+    if (!facts.affinity && generalAudience.test(answer('affinity'))) facts.affinity = 'partial'
+    fact(
+      'credibility',
+      has(
+        /(?:article|contenu|billet|sujet|webinaire|blog|preuve|detail|expertise|demonstration)s? techniques?|retour d experience|cas client|preuve|credibilite|expertise/,
+      ),
+    )
     fact(
       'purchase',
-      has(/(?:deja|avons|a) (?:deja )?(?:achete|paye|commande|finance|fait appel)/),
+      story
+        .split(/\b(?:j ai|on a|nous avons|ma boite a|mon equipe a) (?:deja )?/)
+        .slice(1)
+        .some((part) => part.search(editorialPurchase) === 0) ||
+        (/(?:une?|notre) (?:agence|prestataire|freelance)\b/.test(answer('purchase')) &&
+          /paye|finance|commande|externalise|fait appel/.test(answer('purchase')) &&
+          !/ pour |frais|location|salle|traiteur/.test(answer('purchase'))),
       has(/aucun budget|sans budget|gratuit|pas de budget|jamais achete/),
     )
     fact(
@@ -570,7 +645,13 @@ function readFacts(path, story, episode, turns) {
       has(/unique|ponctuel|un seul/),
     )
   } else {
-    fact('goal', has(/pour (?:les|des|mes|nos|une?) |destine|visibilite|audience|linkedin|recruter/))
+    fact(
+      'goal',
+      generalAudience.test(answer('goal')) ||
+        has(
+          /(?<!travaille )(?<!bosse )pour (?:les|des|mes|nos|une?) |destine|visibilite|audience|linkedin|recruter/,
+        ),
+    )
     fact(
       'block',
       has(/peur|bloque|critiques|oser|mal a|probleme|montage|habillage|interview|enregistrement|relecture/),
@@ -632,7 +713,7 @@ function qualify(path, turns, episode) {
     path === 'contenu'
       ? facts.affinity === false || /aucun budget|sans budget|gratuit|pas de budget/.test(story)
         ? 'C'
-        : facts.affinity && facts.credibility && facts.purchase
+        : facts.affinity === true && facts.credibility && facts.purchase
           ? 'A'
           : 'B'
       : null
@@ -652,10 +733,21 @@ function qualify(path, turns, episode) {
     proof: proof[/webinaire|webinar/.test(story) ? 'webinar' : path],
   }
 }
-export function interview(path, turns, { episode, extended = false } = {}) {
+function evaluate(path, turns, episode) {
   const result = qualify(path, turns, episode)
+  return ['charbon', 'fissure'].includes(path)
+    ? result
+    : commercialContext(
+        path,
+        result,
+        turns.map((t) => ({ ...t, source: normalize(t.text || '') })),
+        proof,
+      )
+}
+export function interview(path, turns, { episode, extended = false } = {}) {
+  const result = evaluate(path, turns, episode)
   const last = turns.at(-1)
-  const previous = turns.length > 1 ? qualify(path, turns.slice(0, -1), episode) : null
+  const previous = turns.length > 1 ? evaluate(path, turns.slice(0, -1), episode) : null
   const choice = chooseNext(turns, result, { extended, previous })
   const candidate = last?.analysis
   if (choice.next?.key === 'gesture') {
@@ -670,7 +762,12 @@ export function interview(path, turns, { episode, extended = false } = {}) {
           'Pendant ces ' + night[0].toLowerCase() + ', qu’as-tu fait que le public ne pouvait pas deviner ?',
       }
   }
-  if (choice.next && candidate?.question && choice.missing.some((q) => q.key === candidate.next)) {
+  if (
+    choice.next &&
+    candidate?.question &&
+    (!choice.next.categories || candidate.next === choice.next.key) &&
+    choice.missing.some((q) => q.key === candidate.next)
+  ) {
     choice.next = { ...choice.missing.find((q) => q.key === candidate.next), text: candidate.question }
   }
   return { ...result, ...choice }

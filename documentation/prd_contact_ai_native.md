@@ -2,7 +2,7 @@
 
 ## Summary (30 secondes)
 
-Version 1.7 du 15 décembre 2026. **Le formulaire écrit le message sans IA.**
+Version 1.8 du 15 décembre 2026. **Les relances s’adaptent au projet.**
 Une seule page `/contact` aide à préparer un projet commercial, un récit Charbon
 ou une proposition Fissure. Elle livre une première réponse utile avant toute
 vérification d’adresse. Le visiteur garde la main sur son courriel.
@@ -69,7 +69,7 @@ propre à Dot et Muse demandent encore une vérification en conditions réelles.
 
 ### 1. Première livraison et validation
 
-#### Dix Golden Journeys pour la version 1.6
+#### Dix Golden Journeys et leurs régressions
 
 Avec Node 24 et Chromium, `npm run test:e2e:contact` rejoue les
 [dix exemples](../test/e2e/contact-journeys.mjs) et les parcours de régression.
@@ -157,8 +157,22 @@ En recette, intercepter le clic et vérifier le lien décodé sans envoyer de ma
 
 ### 3. Projet commercial et preuves
 
-Publier les règles de qualification sans les dossiers individuels. Calculer
-sur l’appareil. Une classification commerciale mesure la priorité à donner
+La première réponse peut contenir le projet, l’activité de la structure et
+le rôle du visiteur. Sur les quatre offres, demander en texte libre seulement
+ce qui manque. Le modèle local relève des indices dans les mots de la personne.
+Les règles guidées prennent le relais en son absence ou sans vérification.
+Le poste seul ne permet de déduire ni la signature ni le financement.
+Le code du navigateur et les guides sont publics. Réserver les tests aux
+situations fictives et les références aux réalisations déjà publiées.
+
+Pour un reportage, situer la taille de l’événement et ce qui compte dans les
+images. Distinguer une galerie de participants des publications des partenaires.
+Le budget global éventuel donne du contexte. La part consacrée aux photos
+reste inconnue sauf indication spontanée. Ne demander ni le montant du
+reportage ni qui signe. Les autres indices commerciaux ne déclenchent
+aucune question de vente et restent absents du brouillon.
+
+Calculer sur l’appareil. Une classification commerciale mesure la priorité à donner
 au projet. Elle ne prédit pas la signature. Aucun résultat négatif dans
 l’interface visiteur ou dans son courriel.
 

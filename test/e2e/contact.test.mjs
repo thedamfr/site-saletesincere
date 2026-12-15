@@ -75,9 +75,12 @@ test('Golden Journeys Contact', async (t) => {
     if (
       method === 'GET' &&
       url.origin === origin &&
-      ['/contact.css?v=2', '/contact.js?v=2', '/contact-qualification.js?v=3'].includes(
-        url.pathname + url.search,
-      )
+      [
+        '/contact.css?v=2',
+        '/contact.js?v=3',
+        '/contact-qualification.js?v=4',
+        '/contact-model.js?v=2',
+      ].includes(url.pathname + url.search)
     )
       return route.continue()
     if (
@@ -243,18 +246,20 @@ test('Golden Journeys Contact', async (t) => {
   })
   await t.test('Corriger le brief garde la saisie non validée uniquement pour la même relance', async () => {
     await go('#photographie')
-    await answer('Conférence à Lille.')
+    await answer('Je suis CTO dans une boîte tech. 400 personnes. Conférence à Lille.')
     const next = await page.innerText('#question')
     await field.fill('Deux salles en parallèle')
     await page.locator('#dialogue summary').last().click()
     await click('edit-0')
-    await field.fill('Conférence à Roubaix.')
+    await field.fill('Je suis CTO dans une boîte tech. 400 personnes. Conférence à Roubaix.')
     await click('save')
     assert.equal(await page.innerText('#question'), next)
     assert.equal(await field.inputValue(), 'Deux salles en parallèle')
     await page.locator('#dialogue summary').last().click()
     await click('edit-0')
-    await field.fill('Conférence à Roubaix. Deux scènes simultanées.')
+    await field.fill(
+      'Je suis CTO dans une boîte tech. 400 personnes. Conférence à Roubaix. Deux scènes simultanées.',
+    )
     await click('save')
     assert.notEqual(await page.innerText('#question'), next)
     assert.equal(await field.inputValue(), '')
@@ -267,28 +272,70 @@ test('Golden Journeys Contact', async (t) => {
       await page.goto(origin + '/photographie', { waitUntil: 'domcontentloaded' })
       await page.locator('[data-contact-offer="photographie"]').first().click()
       await page.waitForURL(/contact#photographie/)
-      await answer('Conférence tech à Lille pour 800 personnes.')
+      await answer(
+        'Je suis au marketing chez un fournisseur cloud. Conférence tech à Lille pour 800 personnes.',
+      )
       const seen = new Set()
       for (const [i, text] of [
         'Deux scènes simultanées.',
         'Les sponsors et la presse.',
+        'Le moment où les équipes se retrouvent.',
         'Le soir même.',
-        '3 000 € HT.',
-        'Je décide du budget.',
+        'Chaque année.',
       ].entries()) {
         if (i === 3) await click('extend')
         const title = await page.innerText('#question')
+        assert.doesNotMatch(title, /budget|enveloppe|financ|décid|montant|devis/i)
         assert.ok(!seen.has(title))
         seen.add(title)
         assert.equal(await page.locator('[data-score]').count(), 0)
         await answer(text)
       }
       assert.equal(seen.size, 5)
-      assert.match(await draft(), /3 000/)
+      assert.match(await draft(), /Chaque année/)
       assert.equal(events.filter((x) => x.event === 'open' && x.offer === 'photographie').length, 1)
       assert.equal(events.filter((x) => x.event === 'view' && x.offer === 'photographie').length, 1)
     },
   )
+  await t.test('Photo, repères sur le salon et galerie des participants sans question d’achat', async () => {
+    await go()
+    await go('#photographie')
+    await answer('Je suis au marketing chez un fournisseur cloud. On monte un événement.')
+    assert.match(await page.innerText('#question'), /ampleur/)
+    assert.match(await page.innerText('#dialogue'), /budget global de l’événement/)
+    await capture('salon')
+    await answer(
+      'Deux salles en parallèle. On attend 400 personnes pour cet événement avec 5 sponsors. Le budget total est de 65 000 €.',
+    )
+    assert.match(await page.innerText('#question'), /galerie/)
+    await answer('Une galerie pour les participants.')
+    assert.match(await page.innerText('#question'), /une image/)
+    await capture('galerie')
+    await answer('Le discours d’ouverture. Finalement, pas de galerie. Les photos serviront à la presse.')
+    await click('extend')
+    assert.match(await page.innerText('#question'), /quand/i)
+    assert.doesNotMatch(await page.innerText('.proof'), /galerie|portrait/)
+    await click('skip')
+    const body = await draft()
+    assert.match(body, /65 000 €.*Une galerie/s)
+    assert.doesNotMatch(body, /MEDDIC|enveloppe|portrait|priorité|champion|diffusion externe/i)
+  })
+  await t.test('Projet, une relance par information manquante et aucune case de profil', async () => {
+    await go('#projet')
+    assert.match(await page.innerText('#dialogue'), /ta boîte.*ton rôle/)
+    await answer('On prépare un webinaire.')
+    assert.match(await page.innerText('#question'), /boîte/)
+    await answer('On est une société de conseil.')
+    assert.match(await page.innerText('#question'), /occupes.*conseil/)
+    await answer('Je suis aux RH.')
+    assert.match(await page.innerText('#question'), /candidats/)
+    assert.equal(await page.locator('#dialogue input, #dialogue select, [data-score]').count(), 0)
+    await capture('conseil-rh')
+    await click('skip')
+    const body = await draft()
+    assert.match(body, /webinaire.*société de conseil.*aux RH/s)
+    assert.doesNotMatch(body, /consulting|candidats|priorité/)
+  })
   await t.test('Fissure, choisir après écoute et préciser ce que coûte la position', async () => {
     await go('#fissure')
     await answer(
@@ -591,8 +638,22 @@ test('Golden Journeys Contact', async (t) => {
             availability: async () => 'available',
             create: async () => ({
               destroy() {},
-              prompt: async () => {
+              prompt: async (payload) => {
                 window.callCount++
+                const { path, criteria } = JSON.parse(payload)
+                if (path === 'contenu') {
+                  if (!criteria.find((c) => c.key === 'company').categories.includes('vendor'))
+                    throw new Error()
+                  return JSON.stringify({
+                    status: 'ok',
+                    observations: [
+                      { key: 'company', level: 'vendor', evidence: 'nos outils de stockage en ligne' },
+                      { key: 'role', level: 'marketing', evidence: 'Je fais connaître' },
+                    ],
+                    next: 'affinity',
+                    question: 'Qui aimerais-tu toucher avec ces outils de stockage ?',
+                  })
+                }
                 return JSON.stringify(
                   window.callCount === 3
                     ? { status: 'stop', observations: [], next: '', question: '' }
@@ -641,6 +702,14 @@ test('Golden Journeys Contact', async (t) => {
       await click('save')
       assert.equal(await page.evaluate(() => window.callCount), 3)
       assert.doesNotMatch(await draft(), /copie|bande|retire cette histoire/)
+      await go('#projet')
+      const brief = 'Je fais connaître nos outils de stockage en ligne.'
+      await answer(brief)
+      assert.match(await page.innerText('#question'), /ces outils de stockage/)
+      assert.equal(await page.evaluate(() => window.callCount), 4)
+      await click('skip')
+      assert.equal(await draft(), 'Bonjour Damien,\n\n' + brief)
+      assert.equal(deliveries, 1)
     })
   assert.deepEqual(issues, [])
 })

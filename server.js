@@ -441,7 +441,7 @@ const contactRelease = getReleaseIdentity();
 const publicContact = isProduction && process.env.CONTACT_ENABLED !== 'false'
   && (!process.env.SALENEWS_PUBLIC_BASEURL || process.env.SALENEWS_PUBLIC_BASEURL === 'https://saletesincere.fr')
   && Boolean(contactRelease.sourceCommit && contactRelease.digest);
-const contactAssets = new Set(['contact.css', 'contact.js', 'contact-qualification.js', 'contact-editorial.js', 'contact-model.js', 'contact-metrics.js', 'llms.txt', 'SKILL.md']);
+const contactAssets = new Set(['contact.css', 'contact.js', 'contact-qualification.js', 'contact-editorial.js', 'contact-model.js', 'contact-project.js', 'contact-metrics.js', 'llms.txt', 'SKILL.md']);
 
 function canAccessContact(request) {
   if (publicContact) return request.hostname === 'saletesincere.fr';

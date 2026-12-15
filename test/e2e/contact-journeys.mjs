@@ -114,22 +114,23 @@ export const journeys = [
     proof: /dotJS/,
     turns: [
       {
-        text: 'Pour notre conférence tech à Lyon, on veut des photos pour la presse. Il y aura deux salles en parallèle.',
-        question: /quand/i,
+        text: 'Je suis CTO dans une boîte tech. Pour notre conférence tech de 400 personnes à Lyon, on veut des photos pour la presse. Il y aura deux salles en parallèle.',
+        question: /une image/i,
       },
-      { text: 'Le lendemain, ça ira très bien.', question: /enveloppe|budget/i },
+      { text: 'La rencontre entre deux générations.', question: /quand/i },
+      { text: 'Le lendemain, ça ira très bien.', question: /édition/i },
     ],
   },
   {
     name: 'Projet · un webinaire pour les équipes techniques',
     path: 'contenu',
-    proof: /Insitoo/,
+    proof: /webinaire/i,
     turns: [
       {
-        text: 'On prépare un webinaire pour les développeurs. On aimerait montrer un cas client avec notre équipe.',
-        question: /déjà fait appel/i,
+        text: 'Je suis au marketing dans une ESN. On prépare un webinaire pour les développeurs. On aimerait montrer un cas client avec notre équipe.',
+        question: /dernière fois/i,
       },
-      { text: 'Oui, on a déjà payé une agence.', question: /régulière|un seul/i },
+      { text: 'On a déjà payé une agence.', question: /régulière|un seul/i },
     ],
   },
 ]
