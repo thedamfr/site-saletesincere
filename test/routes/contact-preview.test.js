@@ -8,6 +8,7 @@ const previewPaths = [
   '/contact.css',
   '/contact.js',
   '/contact-model.js',
+  '/contact-project.js',
   '/contact-qualification.js',
   '/contact-editorial.js',
   '/contact-metrics.js',
@@ -58,7 +59,7 @@ test('staging renders the visitor contact without external services', async (t) 
   ])
     assert.ok(policy.includes(directive), directive)
   for (const url of previewPaths.slice(1)) {
-    if (!['/contact-qualification.js', '/contact-model.js', '/contact-editorial.js'].includes(url))
+    if (!['/contact-qualification.js', '/contact-model.js', '/contact-project.js', '/contact-editorial.js'].includes(url))
       assert.ok(page.body.includes(url))
     assert.equal((await app.inject({ url, headers })).statusCode, 200)
   }

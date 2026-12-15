@@ -1,5 +1,5 @@
-import { interview, mailto, privacy, proposal, recipient } from './contact-qualification.js?v=3'
-import { availability, askLocal, guard } from './contact-model.js'
+import { interview, mailto, privacy, proposal, recipient } from './contact-qualification.js?v=4'
+import { availability, askLocal, guard } from './contact-model.js?v=2'
 import { episodes, suggestEpisodes } from './contact-editorial.js'
 const root = document.querySelector('[data-contact]')
 const panel = document.getElementById('dialogue')
@@ -184,7 +184,7 @@ function opening() {
       ? 'Sans nom ni détail qui permette de reconnaître quelqu’un.'
       : path === 'fissure'
         ? 'Explique ta position avec tes mots.'
-        : 'Quelques phrases suffisent.'
+        : 'Si tu veux, précise ce que fait ta boîte et ton rôle dans le projet.'
   return (
     picker +
     source +
@@ -317,7 +317,9 @@ function dialogue() {
       note('Tu peux en rester là ou répondre à une question de plus.') +
       '<h2 id="question">' +
       escape(result.next.text) +
-      '</h2></div>'
+      '</h2>' +
+      (result.next.hint ? note(result.next.hint) : '') +
+      '</div>'
     if (gate && verification)
       body +=
         actions(button('continue', 'Continuer avec l’IA', 'primary'), stop()) +

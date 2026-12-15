@@ -26,7 +26,11 @@ test('Un vrai récit, une relance au milieu puis un brouillon sans jugement', ()
   assert.equal(link.searchParams.get('body'), 'Test + 100 € &bcc=non\r\nC#')
 })
 test('Le budget inconnu reste inconnu. Après trois réponses riches le visiteur décide de poursuivre.', () => {
-  const turns = [intro('Conférence tech à Lille. Budget pas encore voté.')]
+  const turns = [
+    intro(
+      'Je suis au marketing dans une boîte tech. Conférence tech à Lille pour 500 personnes. Les photos sont indispensables. Budget pas encore voté.',
+    ),
+  ]
   for (const [key, text] of [
     ['team', 'Deux scènes en parallèle.'],
     ['usage', 'Pour la presse.'],
@@ -37,11 +41,11 @@ test('Le budget inconnu reste inconnu. Après trois réponses riches le visiteur
   }
   assert.equal(interview('photo', turns).needsConsent, true)
   const result = interview('photo', turns, { extended: true })
-  assert.equal(result.next.key, 'decision')
+  assert.equal(result.next.key, 'repeat')
   assert.equal(result.score.rows[3].points, null)
   assert.equal(result.score.min, 45)
   assert.equal(result.score.max, 95)
-  assert.equal(interview('photo', [intro('Une salle. 1999 € HT.')]).score.rows[3].points, 0)
+  assert.equal(interview('photo', [intro('Une salle. 1999 € HT pour le reportage.')]).score.rows[3].points, 0)
 })
 test('Les observations du modèle enrichissent les faits et la question ne peut rouvrir un sujet', () => {
   const turns = [
