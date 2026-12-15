@@ -426,3 +426,9 @@ test('Le modèle observe le contexte en silence et peut préciser l’ampleur et
   ])
     assert.equal(ask(question), '', question)
 })
+
+test('Une prestation éditoriale confiée à une agence doit être citée précisément', () => {
+  const read = (evidence) => analyze(evidence, [{ key: 'purchase', level: 'yes', evidence }])
+  assert.deepEqual(read('Nous avons déjà payé une agence pour rédiger nos articles'), { purchase: 'yes' })
+  assert.deepEqual(read('Nous avons déjà payé une agence pour réserver une salle'), {})
+})

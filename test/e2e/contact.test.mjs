@@ -304,11 +304,17 @@ test('Golden Journeys Contact', async (t) => {
     assert.match(await page.innerText('#question'), /ampleur/)
     assert.match(await page.innerText('#dialogue'), /budget global de l’événement/)
     await capture('salon')
-    await answer('Deux salles en parallèle, 400 visiteurs et 5 sponsors. Le budget total est de 65 000 €.')
+    await answer(
+      'Deux salles en parallèle. On attend 400 personnes pour cet événement avec 5 sponsors. Le budget total est de 65 000 €.',
+    )
     assert.match(await page.innerText('#question'), /galerie/)
     await answer('Une galerie pour les participants.')
     assert.match(await page.innerText('#question'), /une image/)
     await capture('galerie')
+    await answer('Le discours d’ouverture. Finalement, pas de galerie. Les photos serviront à la presse.')
+    await click('extend')
+    assert.match(await page.innerText('#question'), /quand/i)
+    assert.doesNotMatch(await page.innerText('.proof'), /galerie|portrait/)
     await click('skip')
     const body = await draft()
     assert.match(body, /65 000 €.*Une galerie/s)

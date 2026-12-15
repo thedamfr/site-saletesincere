@@ -1,4 +1,4 @@
-import { commercialContext, editorialPurchase, eventFunding, wantsGallery } from './contact-project.js'
+import { commercialContext, editorialPurchase, eventFunding, galleryPlan } from './contact-project.js'
 import { editorialAssessment } from './contact-editorial.js'
 function chooseNext(turns, result, options = {}) {
   const count = turns.filter((t) => t.key !== 'intro').length
@@ -154,6 +154,7 @@ function photo(turns, observations) {
     decision: /decision|decide|valide|tranche|choisit|signataire/,
     repeat: /recurren|frequence|periodicite|prochaine edition/,
   }
+  const gallery = galleryPlan(turns.map((t) => ({ ...t, source: normalize(t.text || '') })))
   let tech = false
   for (const { key, text = '', skip } of turns) {
     if (skip) {
@@ -206,9 +207,11 @@ function photo(turns, observations) {
         values.team == null
       )
         set('team', 'Dispositif à confirmer', 0.5)
-      const usage =
-        key === 'usage' ||
-        /\b(?:pour|aux|destin\w*|diffus\w*|publie\w*|servir\w*|envoy\w*|partage\w*|utilis\w*)\b/.test(s)
+      const externalUse =
+        (key === 'usage' && /\b(?:presse|medias?|sponsors?|partenaires?)\b/.test(s)) ||
+        /\b(?:pour|aux|destin\w* a|servir\w* a) (?:les? |la |nos |des )?(?:\d+ )?(?:presse|medias?|sponsors?|partenaires?)\b/.test(
+          s,
+        )
       if (
         /uniquement (?:en )?interne|album (?:prive|interne)|usage prive|uniquement (?:un |des )?souvenirs?/.test(
           s,
@@ -217,16 +220,15 @@ function photo(turns, observations) {
         set('usage', 'Album interne ou privé', 0)
       else if (
         /campagne|communication externe|publication/.test(s) ||
-        (usage &&
-          /\b(?:presse|medias?|sponsors?|partenaires?)\b/.test(s) &&
-          !/agence de presse|\d+ (?:visiteurs|participants) (?:et|avec) \d+ (?:sponsors?|partenaires?)/.test(
-            s,
-          ))
+        (externalUse &&
+          !/agence de presse/.test(s) &&
+          (key !== 'scale' || /photos?|images?|reportage|diffus|publier/.test(s)))
       )
         set('usage', 'Diffusion externe', 1)
       else if (
-        wantsGallery(s) ||
-        (key === 'usage' && /\b(?:equipes?|candidats?|participants?|collaborateurs?|clients?)\b/.test(s)) ||
+        (key === 'usage' &&
+          !/galerie/.test(s) &&
+          /\b(?:equipes?|candidats?|participants?|collaborateurs?|clients?)\b/.test(s)) ||
         /reseaux|linkedin|instagram|site (?:web|internet)|interne|newsletter/.test(s) ||
         (/communication/.test(s) && (key === 'usage' || /pour|diffus|usage/.test(s)))
       )
@@ -307,7 +309,10 @@ function photo(turns, observations) {
     values.budget == null
   )
     set('budget', 'Pas encore voté')
+  if ((gallery === 'participants' || gallery === 'gallery') && values.usage == null)
+    set('usage', 'Communication ciblée', 0.5)
   for (const key of Object.keys(weights)) {
+    if (key === 'usage' && gallery === 'cancelled') continue
     // Keep the financial scope and the signatory tied to explicit statements.
     if (key === 'budget' || key === 'decision') continue
     if (
@@ -630,7 +635,8 @@ function readFacts(path, story, episode, turns) {
         .slice(1)
         .some((part) => part.search(editorialPurchase) === 0) ||
         (/(?:une?|notre) (?:agence|prestataire|freelance)\b/.test(answer('purchase')) &&
-          /paye|finance|commande|externalise|fait appel/.test(answer('purchase'))),
+          /paye|finance|commande|externalise|fait appel/.test(answer('purchase')) &&
+          !/ pour |frais|location|salle|traiteur/.test(answer('purchase'))),
       has(/aucun budget|sans budget|gratuit|pas de budget|jamais achete/),
     )
     fact(

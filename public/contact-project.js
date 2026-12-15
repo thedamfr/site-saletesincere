@@ -1,16 +1,28 @@
 export const editorialPurchase =
-  /\b(?:achete|paye|commande|finance|fait appel a) (?:une? |des |la |le |les |de la |du |nos |notre )?(?:articles?|contenus?|webinaires?|podcasts?|videos?|series?|redact\w+|production|episodes?|livres? blancs?)\b/
+  /\b(?:achete|paye|commande|finance|fait appel a) (?:(?:une?|notre) (?:agence|prestataire|freelance) pour (?:rediger|ecrire|produire|realiser|creer) )?(?:une? |des |la |le |les |de la |du |nos |notre )?(?:articles?|contenus?|webinaires?|podcasts?|videos?|series?|redact\w+|production|episodes?|livres? blancs?)\b/
 
 export function eventFunding(text) {
   return /\b(?:budget|enveloppe|financement) (?:global\w*|total\w*|de l evenement|du salon|de la conference|du festival|du congres)\b/.test(
     text,
   )
 }
-export function wantsGallery(text) {
-  return (
-    /\b(?:galerie|portraits? (?:pour |des )?(?:les )?participants)\b/.test(text) &&
-    !/\b(?:sans|pas de|aucune|ni|renonce a la) (?:galerie|portraits?)\b/.test(text)
-  )
+export function galleryPlan(turns) {
+  let plan
+  for (const { source, key } of turns) {
+    for (const part of source.split(/[.!?;]|\bmais\b/)) {
+      if (/\b(?:sans|pas de|plus de|aucune|ni|renonce a la|annule la) (?:galerie|portraits?)\b/.test(part))
+        plan = 'cancelled'
+      else if (/\bgalerie (?:d art|marchande|commerciale|de produits?)\b/.test(part)) continue
+      else if (/\b(?:galerie|portraits?)\b[^.!?]{0,40}\b(?:participants?|visiteurs?|invites?)\b/.test(part))
+        plan = 'participants'
+      else if (
+        /\bgalerie (?:photo|en ligne|privee|publique)\b/.test(part) ||
+        (key === 'usage' && /\bgalerie\b/.test(part))
+      )
+        plan = 'gallery'
+    }
+  }
+  return plan
 }
 const profileQuestions = [
   {
@@ -234,7 +246,7 @@ export function commercialContext(path, result, turns, proof) {
     topics.unshift(scale)
     topics.splice(topics.findIndex((q) => q.key === 'usage') + 1, 0, importance)
   }
-  const gallery = photo && turns.some((t) => wantsGallery(t.source))
+  const gallery = photo && galleryPlan(turns) === 'participants'
   const questions = tailorQuestions(
     path,
     [...profileQuestions, ...topics, ...signals],

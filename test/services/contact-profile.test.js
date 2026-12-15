@@ -317,3 +317,40 @@ test('Le métier, le budget du salon et les usages explicites restent séparés'
     assert.equal(value.score.rows[1].points, text.includes('partenaires') ? 20 : 10)
   }
 })
+
+test('Le lieu et les partenaires de l’événement ne donnent pas les destinataires des images', () => {
+  for (const [key, text] of [
+    ['company', 'Une galerie d’art.'],
+    ['scale', 'On attend 400 personnes pour cet événement avec 5 sponsors.'],
+  ]) {
+    const value = interview('photo', [intro('Une exposition.'), { key, text }])
+    assert.equal(value.facts.usage, undefined, text)
+    assert.ok(value.missing.some((q) => q.key === 'usage'))
+    assert.doesNotMatch(value.intro, /portrait/)
+  }
+})
+test('Seule une galerie pour les participants encore prévue oriente le conseil et le délai', () => {
+  const opening = 'Je suis aux RH dans une ESN. 370 visiteurs. Une seule salle. Les photos sont importantes.'
+  for (const turns of [
+    [intro(opening + ' Une galerie de produits destinée à la presse.')],
+    [
+      intro(opening + ' Une galerie pour les participants.'),
+      { key: 'importance', text: 'Finalement, pas de galerie. Les photos serviront à la presse.' },
+    ],
+  ]) {
+    const value = interview('photo', turns)
+    assert.equal(value.score.rows[1].points, 20)
+    assert.equal(value.next?.key, 'timing')
+    assert.doesNotMatch(value.intro + value.next.text, /portrait|galerie/)
+  }
+  const removed = interview('photo', [
+    intro(opening + ' Une galerie pour les participants.'),
+    { key: 'importance', text: 'Finalement, pas de galerie.' },
+  ])
+  assert.equal(removed.facts.usage, undefined)
+})
+test('Achat explicite confié à une agence ou frais logistiques', () => {
+  const read = (text) => interview('contenu', [intro(text)]).facts.purchase
+  assert.equal(read('Nous avons déjà payé une agence pour rédiger nos articles.'), true)
+  assert.equal(read('Nous avons déjà payé une agence pour réserver une salle.'), undefined)
+})
