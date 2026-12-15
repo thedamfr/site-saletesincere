@@ -1,4 +1,4 @@
-import { interview, mailto, privacy, proposal, recipient } from './contact-qualification.js?v=2'
+import { interview, mailto, privacy, proposal, recipient } from './contact-qualification.js?v=3'
 import { availability, askLocal, guard } from './contact-model.js'
 import { episodes, suggestEpisodes } from './contact-editorial.js'
 const root = document.querySelector('[data-contact]')
@@ -22,7 +22,11 @@ const openings = {
   fissure: 'Sur quoi veux-tu me faire changer d’avis ?',
 }
 const commercial = ['contenu', 'photo', 'production', 'accompagnement']
-const contactReasons = ['en parler ensemble', 'avoir une idée du tarif', 'connaître tes disponibilités']
+const contactReasons = [
+  ['en parler ensemble', 'J’aimerais qu’on prenne un moment pour en discuter.'],
+  ['avoir une idée du tarif', 'Tu pourrais me donner une idée de tes tarifs ?'],
+  ['connaître tes disponibilités', 'Quelles sont tes prochaines disponibilités ?'],
+]
 const escape = (value) =>
   String(value ?? '').replace(
     /[&<>"']/g,
@@ -357,23 +361,27 @@ function verificationStep() {
   )
 }
 function form() {
+  if (!state.manualEdited) composeForm()
   return (
     '<h2>Écrire directement à Damien</h2>' +
     '<fieldset class="stack"><legend>Tu souhaites…</legend>' +
     contactReasons
       .map(
-        (label, i) =>
+        ([label], i) =>
           '<label class="check"><input type="checkbox" value="' +
           i +
           '" ' +
-          (state.requests.includes(label) ? 'checked' : '') +
+          (state.requests.includes(i) ? 'checked' : '') +
           '>' +
           escape(label) +
           '</label>',
       )
       .join('') +
     '</fieldset>' +
-    textBox('Ton message', state.manual, 6) +
+    (state.manualEdited && state.turns.length
+      ? note('Ton texte personnalisé est conservé. Si tu as corrigé une réponse, vérifie aussi le message.')
+      : '') +
+    textBox('Ton message', state.manual, 7) +
     actions(
       button('prepare', 'Préparer le mail', 'primary'),
       state.from ? button('back', 'Revenir à l’échange') : '',
@@ -494,7 +502,8 @@ function finish({ manual = false } = {}) {
     (s.recommend
       ? 'Une mise en relation pour ' + (s.path === 'charbon' ? 'Charbon' : 'Fissure')
       : subjects[s.path])
-  if (s.customDraft !== undefined) {
+  if (manual && s.stage === 'form') s.draft = s.manual
+  else if (s.customDraft !== undefined) {
     s.draft = s.customDraft
     s.notice =
       'Tes corrections du mail sont conservées. Ajoute les nouvelles précisions que tu veux partager.'
@@ -503,7 +512,6 @@ function finish({ manual = false } = {}) {
       ...s,
       privacy: undefined,
       manual: manual ? s.manual : undefined,
-      requests: manual ? s.requests : [],
     })
   s.email = ''
   s.challenge = null
@@ -523,6 +531,7 @@ function clearDraft() {
   state.manual = undefined
   state.manualEdited = false
   state.requests = []
+  state.inserted = undefined
   state.before = undefined
   state.suspended = undefined
 }
@@ -589,7 +598,6 @@ async function submit(turn, index) {
   }
   s.before = first ? undefined : view().interest
   s.turns = turns
-  if (!s.manualEdited) s.manual = undefined
   const suspended = s.suspended
   s.pending = editing && suspended && view().next?.key === suspended.key ? suspended.value : ''
   s.suspended = undefined
@@ -618,11 +626,39 @@ function reply() {
   if (!s.verified) s.mode = 'guided'
   return submit({ key: q.key, question: q.text, text: value })
 }
+function composeForm() {
+  const s = state
+  const text = [...s.turns.map((t) => t.text), s.pending].filter(Boolean).join('\n\n')
+  const initial =
+    s.customDraft ??
+    (text || s.requests.length ? proposal({ path: s.path, episode: s.episode, manual: text }) : '')
+  const existing = initial.split('\n')
+  s.inserted = new Set(s.requests.map((i) => contactReasons[i][1]).filter((line) => !existing.includes(line)))
+  s.manual = [initial, [...s.inserted].join('\n')].filter(Boolean).join('\n\n')
+}
+function updateRequests(input) {
+  const field = get('message')
+  const s = state
+  s.requests = [...panel.querySelectorAll('fieldset input:checked')].map((el) => Number(el.value))
+  if (!s.manualEdited) composeForm()
+  else {
+    // Only undo intact lines we inserted. Never rebuild a visitor's edits from the interview.
+    const lines = field.value.split('\n')
+    const sentence = contactReasons[Number(input.value)][1]
+    if (input.checked && !lines.includes(sentence)) {
+      s.inserted.add(sentence)
+      if (!field.value.trim()) lines.splice(0, lines.length, 'Bonjour Damien,', '')
+      lines.push(sentence)
+    } else if (!input.checked && s.inserted.delete(sentence) && lines.includes(sentence)) {
+      lines.splice(lines.lastIndexOf(sentence), 1)
+    }
+    s.manual = lines.join('\n')
+  }
+  field.value = s.manual
+  get('announcer').textContent = 'Message mis à jour.'
+}
 function saveForm() {
-  const value = get('message').value.trim()
-  state.manualEdited = state.manualEdited || value !== state.manual
-  state.manual = value
-  state.requests = [...panel.querySelectorAll('input:checked')].map((e) => contactReasons[Number(e.value)])
+  state.manual = get('message').value.trim()
 }
 async function identify(action) {
   const s = state
@@ -774,12 +810,15 @@ async function act(action) {
     case 'manual':
       s.from = s.stage
       if (get('message')) s.pending = get('message').value
-      if (s.manual === undefined)
-        s.manual = s.customDraft ?? [...s.turns.map((t) => t.text), s.pending].filter(Boolean).join('\n\n')
       s.stage = 'form'
       break
     case 'prepare':
       saveForm()
+      if (!s.manual) {
+        s.issue = 'Coche une case ou écris un message pour préparer ton mail.'
+        render()
+        return get('message').focus()
+      }
       s.customDraft = undefined
       return finish({ manual: true })
     case 'back':
@@ -840,9 +879,19 @@ panel.addEventListener('click', (event) => {
 })
 panel.addEventListener('input', (event) => {
   if (['body', 'subject'].includes(event.target.id)) syncDraft(event.target.id)
+  if (state.stage === 'form' && state.issue) {
+    state.issue = ''
+    panel.querySelector('[role="alert"]')?.remove()
+  }
+  if (state.stage === 'form' && event.target.id === 'message') {
+    state.manualEdited = true
+    const lines = event.target.value.split('\n')
+    for (const sentence of state.inserted) if (!lines.includes(sentence)) state.inserted.delete(sentence)
+  }
 })
 panel.addEventListener('change', (event) => {
   const id = event.target.id
+  if (state.stage === 'form' && event.target.type === 'checkbox') updateRequests(event.target)
   if (id === 'project') {
     state.pending = get('message').value
     state.path = event.target.value

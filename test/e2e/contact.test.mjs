@@ -75,7 +75,9 @@ test('Golden Journeys Contact', async (t) => {
     if (
       method === 'GET' &&
       url.origin === origin &&
-      url.pathname + url.search === '/contact-qualification.js?v=2'
+      ['/contact.css?v=2', '/contact.js?v=2', '/contact-qualification.js?v=3'].includes(
+        url.pathname + url.search,
+      )
     )
       return route.continue()
     if (
@@ -155,6 +157,28 @@ test('Golden Journeys Contact', async (t) => {
     assert.doesNotMatch(text, /\/5|À qualifier|402618|[0-9]{6}/)
     return text
   }
+  await t.test('Contact garde les couleurs de Saleté Sincère au survol et au clavier', async () => {
+    await go()
+    const style = (selector, property, pseudo = null) =>
+      page
+        .locator(selector)
+        .evaluate((el, [key, part]) => getComputedStyle(el, part)[key], [property, pseudo])
+    const ink = await style('body', 'color')
+    assert.equal(await style('.intro h1 span', 'backgroundImage'), 'none')
+    assert.equal(await style('.intro .kicker', 'backgroundColor', '::before'), ink)
+    await button('charbon').hover()
+    assert.equal(await style('[data-action="charbon"]', 'borderTopColor'), ink)
+    await click('charbon')
+    await click('privacy-0')
+    await answer('J’ai refusé de livrer la robe.')
+    assert.equal(await style('[data-score]', 'backgroundImage'), 'none')
+    assert.equal(await style('.question', 'borderLeftColor'), ink)
+    await button('reply').focus()
+    await page.keyboard.press('Tab')
+    assert.equal(await style('[data-action="skip"]:focus-visible', 'outlineColor'), ink)
+    await button('skip').hover()
+    assert.equal(await style('[data-action="skip"]', 'color'), 'rgb(255, 255, 255)')
+  })
   await t.test('Charbon, choix avant récit, relance utile, envoi immédiat et correction', async () => {
     await go()
     await capture('contact')
@@ -356,6 +380,90 @@ test('Golden Journeys Contact', async (t) => {
       if (journey.unconfirmed) assert.doesNotMatch(body, /Je réagis à|Datacentres/)
     })
   }
+  await t.test('Formulaire sans IA, les cases écrivent le message avant de préparer le mail', async () => {
+    await go()
+    await click('manual')
+    const talk = page.getByLabel('en parler ensemble')
+    const price = page.getByLabel('avoir une idée du tarif')
+    const dates = page.getByLabel('connaître tes disponibilités')
+    await talk.check()
+    await price.check()
+    await dates.check()
+    const message = await field.inputValue()
+    assert.match(message, /^Bonjour Damien,\n\n.*discuter.*tarifs.*disponibilités/s)
+    await capture('formulaire')
+    await price.uncheck()
+    assert.doesNotMatch(await field.inputValue(), /tarifs/)
+    assert.match(await field.inputValue(), /discuter.*disponibilités/s)
+    await price.check()
+    assert.equal(await field.inputValue(), message)
+    await click('prepare')
+    assert.equal(await draft(), message)
+  })
+  await t.test(
+    'Les sept combinaisons et le retour au champ vide fonctionnent depuis le lien direct',
+    async () => {
+      await go('#formulaire')
+      const choices = page.locator('fieldset input[type=checkbox]')
+      for (const mask of [1, 3, 2, 6, 7, 5, 4, 0]) {
+        for (let i = 0; i < 3; i++) await choices.nth(i).setChecked(Boolean(mask & (1 << i)))
+        const value = await field.inputValue()
+        for (const [i, word] of ['discuter', 'tarifs', 'disponibilités'].entries())
+          assert.equal(value.split(word).length - 1, (mask >> i) & 1)
+      }
+      assert.equal(await field.inputValue(), '')
+      await click('prepare')
+      assert.ok(await page.getByRole('alert').isVisible())
+      await field.fill('Salut Damien, je voulais te parler de ma conférence.')
+      assert.equal(await page.getByRole('alert').count(), 0)
+      await click('prepare')
+      assert.equal(await draft(), 'Salut Damien, je voulais te parler de ma conférence.')
+    },
+  )
+  await t.test('Le formulaire conserve le texte saisi et les phrases réécrites', async () => {
+    await go()
+    await click('manual')
+    const price = page.getByLabel('avoir une idée du tarif')
+    const dates = page.getByLabel('connaître tes disponibilités')
+    const custom = 'Bonjour Damien,\n\nJe prépare un événement à Lille.'
+    await field.fill(custom)
+    await price.check()
+    const proposed = await field.inputValue()
+    assert.ok(proposed.startsWith(custom))
+    await field.fill(proposed.replace('tes tarifs', 'ton tarif pour deux jours'))
+    await dates.check()
+    await price.uncheck()
+    await click('back')
+    await click('manual')
+    const edited = await field.inputValue()
+    assert.match(edited, /Lille.*ton tarif pour deux jours.*disponibilités/s)
+    assert.doesNotMatch(edited, /tes tarifs/)
+    await click('prepare')
+    assert.equal(await draft(), edited)
+  })
+  await t.test(
+    'Fissure, le formulaire respecte le mail déjà corrigé sans réintroduire le titre',
+    async () => {
+      await go('#fissure')
+      const thesis =
+        'Dans mon équipe la dette venait du code. On a remplacé le moteur sans toucher à l’organisation.'
+      await answer(thesis)
+      await click('confirm-debt')
+      await click('skip')
+      await page.fill('#body', 'Damien, on en discute jeudi ?')
+      await page.locator('#dialogue summary').last().click()
+      await click('edit-0')
+      await field.fill(thesis)
+      await click('save')
+      await click('confirm-debt')
+      await click('manual')
+      await page.getByLabel('connaître tes disponibilités').check()
+      const edited = await field.inputValue()
+      assert.match(edited, /^Damien, on en discute jeudi.*disponibilités/s)
+      await click('prepare')
+      assert.equal(await draft(), edited)
+    },
+  )
   await t.test('Repli, formulaire et mobile, effacement à la recharge', async () => {
     await page.setViewportSize({ width: 360, height: 800 })
     await go('#production')
