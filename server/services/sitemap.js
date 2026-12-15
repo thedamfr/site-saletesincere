@@ -3,7 +3,7 @@ const STATIC_PATHS = ['/', '/damien-cavailles', '/photographie', '/podcast', '/l
 const TTL = 60 * 60 * 1000
 const RETRY = 5 * 60 * 1000
 
-export function createSitemap({ fetchEpisodes, now = Date.now }) {
+export function createSitemap({ fetchEpisodes, now = Date.now, publicContact = false }) {
   let cached = null
   let refreshAt = 0
   let pending = null
@@ -18,6 +18,7 @@ export function createSitemap({ fetchEpisodes, now = Date.now }) {
           const episodes = await fetchEpisodes(5000)
           if (!Array.isArray(episodes)) throw new Error('Invalid episode feed')
           const paths = new Set(STATIC_PATHS)
+          if (publicContact) paths.add('/contact')
           for (const item of episodes) {
             if (Number.isSafeInteger(item?.season) && item.season > 0 && Number.isSafeInteger(item?.episode) && item.episode > 0) {
               paths.add(`/podcast/${item.season}/${item.episode}`)

@@ -104,6 +104,7 @@ de livraison et les résultats de recette restent dans les guides opérationnels
 - [ADR-0015](./adr_0015_op3_stats_integration.md) - Preuve sociale podcast via cache OP3
 
 - [ADR 0026 — Indicateur carbone du site](adr_0026_indicateur_carbone.md)
+- [ADR 0027 — Simulation de la page Contact](adr_0027_simulation_contact.md)
 
 ## ✍️ Créer un nouvel ADR
 
@@ -113,3 +114,5 @@ de livraison et les résultats de recette restent dans les guides opérationnels
 4. **Mettre à jour** : Cet index après création
 
 **📚 Retour à la doc** : [`../README.md`](../README.md)
+
+- [ADR 0028 — Entretien de contact sur l’appareil du visiteur](adr_0028_contact_local.md)

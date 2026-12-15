@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{#unless allowIndex}}<meta name="robots" content="noindex,nofollow,noarchive">{{/unless}}
+  <meta name="referrer" content="no-referrer">
+  <title>Écrire à Damien Cavaillès | Saleté Sincère</title>
+  <link rel="icon" href="/images/logo-noname-web.svg">
+  <link rel="stylesheet" href="/site-header.css?v=1">
+  <link rel="stylesheet" href="/site-footer.css?v=1">
+  <link rel="stylesheet" href="/contact.css">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Guides pour les assistants">
+  <script defer src="/contact-metrics.js"></script>
+  <script type="module" src="/contact.js"></script>
+</head>
+<body>
+  {{> header currentPage="contact"}}
+  <main class="contact" data-contact data-verification="{{#if verification}}enabled{{else}}off{{/if}}">
+    <div class="intro">
+      <div class="kicker">Contact</div>
+      <h1>On en <br>parle<span> ?</span></h1>
+      <p>Un projet à monter, une histoire de boulot ou une bonne raison de ne pas être d’accord avec moi&nbsp;?</p>
+      <div class="signature">
+        <img src="/images/damien-podcast.jpg" width="64" height="64" alt="">
+        <div><strong>Damien Cavaillès</strong>
+          <!--email_off-->
+          <a href="mailto:damien@saletesincere.fr?subject=Premier%20contact">damien@saletesincere.fr</a>
+          <!--/email_off-->
+        </div>
+      </div>
+    </div>
+    <div class="desk">
+      <section id="dialogue" aria-label="Préparer mon mail" tabindex="-1">
+        <h2>Écrire à Damien</h2>
+        <p>Pour un projet, un témoignage ou un débat dans Charbon &amp; Wafer, écris-moi directement. Pour Charbon, indique d’abord si tu souhaites témoigner en public, anonymement ou avec la voix maquillée. Évite les détails qui pourraient identifier quelqu’un.</p>
+        <a class="primary" href="mailto:damien@saletesincere.fr?subject=Premier%20contact">Ouvrir ma messagerie</a>
+      </section>
+      <p class="note">Tes réponses restent sur cet appareil. Tu relis le mail et tu décides de l’envoyer depuis ta messagerie.</p>
+      <details class="agents">
+        <summary>Tu viens avec Dot, Muse ou un autre assistant&nbsp;?</summary>
+        <p>Il peut préparer le brouillon avec toi, sans installation. Choisis le guide à lui passer.</p>
+        <div class="actions">
+          <a href="/skills/qualify-project/SKILL.md">Projet</a>
+          <a href="/skills/propose-charbon/SKILL.md">Charbon</a>
+          <a href="/skills/propose-fissure/SKILL.md">Fissure</a>
+          <a href="/llms.txt">Tous les guides</a>
+        </div>
+      </details>
+    </div>
+    <p class="sr" id="announcer" role="status"></p>
+  </main>
+  {{> footer}}
+</body>
+</html>

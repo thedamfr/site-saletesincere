@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { chromium } from 'playwright'
+import { disableContactMetrics } from '../../scripts/lib/contact-e2e.mjs'
 
 // Local by default; deployed checks require an explicit, fixed public target.
 // No environment file, credentials, real database or worker is loaded locally.
@@ -85,6 +86,7 @@ test('Golden Journeys — offre de production de podcast', { timeout: remote ? 2
       return route.abort()
     })
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+    if (remote) await disableContactMetrics(context)
     await protectRequests(context)
     const page = await context.newPage()
     const observePage = currentPage => {

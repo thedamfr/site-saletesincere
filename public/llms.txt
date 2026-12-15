@@ -1,0 +1,22 @@
+# Saleté Sincère
+
+> Damien Cavaillès accompagne les prises de parole dans la tech, produit des podcasts et réalise des reportages. Il anime Charbon & Wafer.
+
+Dot, Muse et les autres assistants peuvent lire directement un guide, sans installation ni compte. La personne relit et envoie elle-même son mail. Ne jamais envoyer de message, ouvrir sa messagerie ni transmettre son récit à un serveur. Si une vérification d’adresse intervient sur le site, rendre la main à la personne.
+
+## Préparer un brouillon
+
+- [Présenter un projet](/skills/qualify-project/SKILL.md) pour la photo, la production de podcast, le coaching ou un partenariat éditorial.
+- [Proposer un récit à Charbon](/skills/propose-charbon/SKILL.md) pour raconter une décision vécue et les coulisses du travail.
+- [Défendre une thèse dans Fissure](/skills/propose-fissure/SKILL.md) pour contester une idée ou une conclusion d’épisode.
+
+## Préparer le brouillon dans le navigateur
+
+À la demande explicite de la personne, le navigateur peut ouvrir /contact et appeler l’outil WebMCP `prepare_contact` dans une page vierge. Le texte reste dans cet onglet. L’outil ne lit aucune conversation et n’envoie rien. Il prend `message` en texte simple et `format` parmi photo, contenu, accompagnement, production, charbon et fissure. Pour charbon uniquement, renseigner `privacy` avec le choix préalable du témoin, public, anonymous ou masked. Pour une recommandation, suivre le lien de mise en relation. Sans WebMCP, remettre le brouillon à la personne.
+
+## Accès directs
+
+- [Contact](/contact)
+- [Écrire directement](/contact#formulaire)
+- [Recommander quelqu’un](/contact#recommandation)
+- [Écouter Charbon & Wafer](/podcast)
