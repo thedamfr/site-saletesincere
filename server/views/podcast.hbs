@@ -124,7 +124,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=podcast-covers-6">
+    <link rel="stylesheet" href="/style.css?v=podcast-devday-1">
   <link rel="stylesheet" href="/site-header.css?v=1">
   <link rel="stylesheet" href="/site-footer.css?v=1">
 </head>
@@ -135,7 +135,7 @@
         {{#unless episodeData}}
         <section class="podcast-hero" aria-labelledby="podcast-title">
             <img class="podcast-cover" src="/images/charbon-wafer-cover.png" alt="Jaquette illustrée Charbon &amp; Wafer" width="1400" height="1400" fetchpriority="high">
-            <div>
+            <div class="podcast-details">
                 <p class="podcast-eyebrow">Le podcast de Saleté Sincère</p>
                 <h1 id="podcast-title">Charbon<br>&amp; Wafer</h1>
                 <div class="podcast-intro">{{> expandableDescription podcastDescription}}</div>
@@ -144,22 +144,33 @@
                 {{else}}
                 <a href="#plateformes" class="landing-button landing-podcast-button">{{#if episodeData}}Écouter cet épisode{{else}}Écouter le podcast{{/if}} <span aria-hidden="true">↗</span></a>
                 {{/if}}
+                {{#if landingEpisodes}}
+                <div class="landing-episode-list" aria-label="Derniers épisodes">
+                    {{#each landingEpisodes}}
+                    <a class="landing-episode" href="{{url}}">
+                        <span class="landing-episode-play" aria-hidden="true">▶</span>
+                        <span class="landing-episode-copy">
+                            {{#if format}}<span class="landing-episode-format">{{format}}</span>{{/if}}
+                            <span class="landing-episode-title">{{title}}</span>
+                        </span>
+                        {{#if duration}}<span class="landing-episode-duration">{{duration}}</span>{{/if}}
+                    </a>
+                    {{/each}}
+                </div>
+                {{/if}}
             </div>
-      {{#if landingEpisodes}}
-        <div class="landing-episode-list" aria-label="Derniers épisodes">
-          {{#each landingEpisodes}}
-            <a class="landing-episode" href="{{url}}">
-              <span class="landing-episode-play" aria-hidden="true">▶</span>
-              <span class="landing-episode-copy">
-                {{#if format}}<span class="landing-episode-format">{{format}}</span>{{/if}}
-                <span class="landing-episode-title">{{title}}</span>
-              </span>
-              {{#if duration}}<span class="landing-episode-duration">{{duration}}</span>{{/if}}
-            </a>
-          {{/each}}
-
-        </div>
-      {{/if}}
+            <figure class="podcast-host">
+                <img src="/images/damien-devday-480.webp"
+                     srcset="/images/damien-devday-480.webp 480w, /images/damien-devday-960.webp 960w"
+                     sizes="(max-width: 680px) calc(100vw - 72px), (max-width: 1168px) calc(45vw - 72px), 454px"
+                     width="960" height="639" loading="lazy" decoding="async"
+                     alt="Damien Cavaillès de profil, micro sur la joue, face au public">
+                <figcaption>
+                    <strong>Damien Cavaillès au DevDay de Mons</strong><br>
+                    © <a href="https://www.liophotography.be/">Lio Photography — Lionel Van Nuffel</a><br>
+                    Second photographe · @Sca-Art
+                </figcaption>
+            </figure>
         </section>
         {{else}}
         <a class="podcast-back" href="/podcast">← Tous les épisodes du podcast</a>

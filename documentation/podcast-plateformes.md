@@ -4,15 +4,25 @@
 
 Le CTA de `/podcast` présente le site du podcast et ses transcripts complets.
 YouTube, Apple Podcasts et Spotify affichent « Vidéo selon les épisodes ».
-La commande `npm run test:e2e:podcast` qualifie ces cartes et la séparation avec
-les disponibilités propres aux épisodes. Aucun déploiement n'est inclus.
+La commande `npm run test:e2e:podcast` qualifie ces cartes, le portrait de
+Damien au DevDay de Mons et son crédit. Les fiches épisode gardent leurs propres
+visuels et disponibilités. Aucun déploiement n'est inclus.
 
 ## Synthèse (3 minutes)
 
+Sur `/podcast`, la photo complète accompagne la jaquette de Charbon & Wafer.
+Les deux formats WebP locaux (480 et 960 px) conservent le crédit de l’auteur.
+La légende renvoie à [Lio Photography — Lionel Van Nuffel](https://www.liophotography.be/)
+et mentionne @Sca-Art comme second photographe. L’autorisation confirmée
+le 24 décembre 2026 couvre la publication sur le site et dans le dépôt
+public avec ce crédit.
+
 Les Golden Journeys vérifient le texte, les destinations, les trois badges,
 les clics et l'activation clavier du CTA, ainsi que l'absence de débordement
-à 320, 390 et 1440 pixels. La page générale est testée sans base disponible,
-puis rechargée. Les pages épisode sont testées avec vidéo confirmée, sans vidéo,
+à 320, 390 et 1440 pixels. Ils contrôlent le décodage du portrait et la visibilité
+du crédit après rechargement sans base disponible. Une erreur de chargement
+simulée permet de vérifier le lien au clavier puis le retour de la photo.
+Les pages épisode sont testées avec vidéo confirmée, sans vidéo,
 pendant une indisponibilité de base et après reprise.
 
 Le serveur local utilise des données RSS et un adaptateur de base simulés ;
