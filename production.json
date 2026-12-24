@@ -1,10 +1,10 @@
 {
   "environment": "production",
-  "assessedCommit": "5d6372f4eff50417a274920273b31dd08e71a2d1",
-  "imageCommit": "5d6372f4eff50417a274920273b31dd08e71a2d1",
-  "fingerprint": "792c6e3b4d5ff576e1a934dad669c4472f86ae3c013690a96d7039144b099f3b",
+  "assessedCommit": "335a3924d7b910ca03b8521bff6e4a4ab7938660",
+  "imageCommit": "335a3924d7b910ca03b8521bff6e4a4ab7938660",
+  "fingerprint": "d85aa939c39db43ae385fc6c9b47486d8a41a5eaa21d128494bf50a3e9f722c6",
   "schema": "a50cadded4c0ce6dd0b01ca1e1d21d8434c361482b60391facfbb6732fe03d5d",
-  "runId": 49668108031,
-  "digest": "sha256:5b5dd47d1ece657f3082ccb76eaa9e3bab3ca7e22ee299ced919f260dfa97cbb",
-  "cssHash": "6c62d0498916ee6a91d20ad4ba16a5a43aa2ed6aed64a0c6ad2a5eafb2246f43"
+  "runId": 51550276555,
+  "digest": "sha256:479c448fa7c0fbecaf50444dcb677f63e73d32bbc93dd8fffb661c96ab5e74ac",
+  "cssHash": "ffe2048cc4c810b1ef6bf255e726b9a08779002b2229c3f52a59d65b583a50a5"
 }
