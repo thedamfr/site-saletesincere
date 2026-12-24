@@ -23,9 +23,18 @@ test('episode play button has an accessible name', () => {
   assert.match(html, /<button id="playBtn-3-1"\s+type="button" aria-label="Lire l’épisode"/)
 })
 
+test('the podcast keeps its cover and credits the host photo even without a feed', () => {
+  const html = render({})
+  assert.match(html, /<img[^>]+src="\/images\/charbon-wafer-cover\.png"/)
+  const photo = html.match(/<figure\b.*?<\/figure>/s)?.[0] ?? ''
+  assert.match(photo, /<img[^>]+src="\/images\/damien-devday-\d+\.webp"/)
+  assert.match(photo, /<figcaption>.*© .*Lio Photography — Lionel Van Nuffel.*<\/figcaption>/s)
+})
+
 test('episode page leads with its own title without the podcast hero', () => {
   const html = render({ episodeData: { season: 3, episode: 2, title: 'Titre de l’épisode' } })
   assert.doesNotMatch(html, /class="podcast-hero"/)
+  assert.doesNotMatch(html, /damien-devday|Lio Photography/)
   assert.match(html, /<h1[^>]*>Titre de l’épisode<\/h1>/)
 })
 

@@ -62,6 +62,15 @@ test('Golden Journeys — podcast cards and episode availability', { timeout: 90
       await t.test(`Page générale sans base, largeur ${width}px`, async () => {
         await page.setViewportSize({ width, height: 900 })
         await page.goto(`${baseURL}/podcast`)
+        const portrait = page.locator('.podcast-host')
+        await portrait.scrollIntoViewIfNeeded()
+        const photo = portrait.getByRole('img', { name: /Damien Cavaillès/ })
+        await photo.evaluate(img => img.decode())
+        assert.equal(await photo.isVisible(), true)
+        const credit = portrait.getByRole('link', { name: /Lio Photography — Lionel Van Nuffel/ })
+        assert.equal(await credit.isVisible(), true)
+        assert.equal(await credit.getAttribute('href'), 'https://www.liophotography.be/')
+        await portrait.screenshot({ path: `test-results/podcast/host-${width}.png` })
         const cards = page.locator('#plateformes .podcast-platform')
         const site = cards.filter({ hasText: 'Le site du podcast' })
         assert.equal(await site.count(), 1)
@@ -103,12 +112,30 @@ test('Golden Journeys — podcast cards and episode availability', { timeout: 90
           await destination.close()
         }
         await page.reload()
+        assert.equal(await credit.isVisible(), true)
         assert.equal(await cards.locator('.podcast-video-badge').count(), 3)
       })
     }
+    await t.test('Le crédit reste accessible au clavier si la photo ne charge pas', async () => {
+      const photoURL = '**/images/damien-devday-*.webp'
+      await page.route(photoURL, route => route.abort())
+      await page.reload()
+      const portrait = page.locator('.podcast-host')
+      await portrait.scrollIntoViewIfNeeded()
+      await assert.rejects(portrait.locator('img').evaluate(img => img.decode()))
+      const credit = portrait.getByRole('link', { name: /Lionel Van Nuffel/ })
+      await credit.focus()
+      await page.keyboard.press('Enter')
+      await page.waitForURL('https://www.liophotography.be/')
+      await page.unroute(photoURL)
+      await page.goto(`${baseURL}/podcast`)
+      await portrait.scrollIntoViewIfNeeded()
+      await portrait.locator('img').evaluate(img => img.decode())
+    })
     await t.test('Les badges des épisodes restent soumis aux preuves disponibles', async () => {
       databaseState = DatabaseState.READ_WRITE
       await page.goto(`${baseURL}/podcast/3/2`)
+      assert.equal(await page.locator('.podcast-host').count(), 0)
       const cards = page.locator('#plateformes')
       assert.equal(await cards.getByText('Vidéo selon les épisodes', { exact: true }).count(), 0)
       assert.equal(await cards.getByText('Vidéo 4K', { exact: true }).count(), 2)
